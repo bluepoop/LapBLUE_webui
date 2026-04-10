@@ -10,7 +10,12 @@ const { setup: setupTerminal } = require('./terminal');
 
 const app = express();
 const DEFAULT_PORT = 3000;
-const DEFAULT_API_URL = 'https://open.bigmodel.cn/api/paas/v4/chat/completions';
+
+// Gemini API via OpenAI-compatible proxy
+// Read from env vars: GOOGLE_GEMINI_BASE_URL, GEMINI_API_KEY
+const GEMINI_BASE = (process.env.GOOGLE_GEMINI_BASE_URL || 'https://api.mczbc.cn').replace(/\/$/, '');
+const DEFAULT_API_URL = `${GEMINI_BASE}/v1/chat/completions`;
+const SERVER_API_KEY = process.env.GEMINI_API_KEY || '';
 
 let API_URL = DEFAULT_API_URL;
 
@@ -78,17 +83,6 @@ const TOOLS = [
         required: ['url']
       }
     }
-  },
-  {
-    type: 'function',
-    function: {
-      name: 'analyze_image',
-      description: 'Analyze an image uploaded by the user. Call this tool when the user has uploaded an image and you need to understand its content. Returns a detailed description of the image.',
-      parameters: {
-        type: 'object',
-        properties: {}
-      }
-    }
   }
 ];
 
@@ -118,86 +112,6 @@ function fetchPage(urlStr) {
   }
 }
 
-/**
- * Extract images from messages, replacing image_url content with text prompts.
- * Returns { messages, images } where images is an array of base64 data URLs.
- */
-function extractImages(messages) {
-  const images = [];
-  const processed = messages.map(msg => {
-    if (msg.role === 'user' && Array.isArray(msg.content)) {
-      let textParts = [];
-      let hasImage = false;
-      for (const part of msg.content) {
-        if (part.type === 'image_url' && part.image_url?.url) {
-          images.push(part.image_url.url);
-          hasImage = true;
-        } else if (part.type === 'text') {
-          textParts.push(part.text);
-        }
-      }
-      if (hasImage) {
-        const text = textParts.join('\n') || '请分析这张图片';
-        return { ...msg, content: text + '\n\n[用户上传了图片，请使用 analyze_image 工具来查看图片内容]' };
-      }
-    }
-    return msg;
-  });
-  return { messages: processed, images };
-}
-
-/**
- * Analyze images by calling the GLM vision API.
- */
-function analyzeImages(images, apiKey) {
-  return new Promise((resolve, reject) => {
-    if (!images || images.length === 0) {
-      resolve('没有找到图片。');
-      return;
-    }
-    const content = [
-      { type: 'text', text: '请详细描述这张图片的内容。' }
-    ];
-    for (const img of images) {
-      content.push({ type: 'image_url', image_url: { url: img } });
-    }
-    const body = JSON.stringify({
-      model: 'glm-4.6v',
-      messages: [{ role: 'user', content }],
-      stream: false
-    });
-    const url = new URL(API_URL);
-    const isHttps = url.protocol === 'https:';
-    const mod = isHttps ? https : http;
-    const req = mod.request({
-      hostname: url.hostname,
-      port: url.port || (isHttps ? 443 : 80),
-      path: url.pathname,
-      method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-        'Content-Length': Buffer.byteLength(body)
-      }
-    }, (apiRes) => {
-      let data = '';
-      apiRes.on('data', c => { data += c; });
-      apiRes.on('end', () => {
-        try {
-          const parsed = JSON.parse(data);
-          const desc = parsed.choices?.[0]?.message?.content || '无法分析图片内容。';
-          resolve(desc);
-        } catch {
-          resolve('图片分析失败：无法解析响应。');
-        }
-      });
-    });
-    req.on('error', () => resolve('图片分析请求失败。'));
-    req.setTimeout(30000, () => { req.destroy(); resolve('图片分析超时。'); });
-    req.write(body);
-    req.end();
-  });
-}
 
 function makeStreamRequest(body, apiKey) {
   return new Promise((resolve, reject) => {
@@ -279,11 +193,18 @@ function processStream(apiRes, clientRes) {
   });
 }
 
+// Expose whether server has a pre-configured API key (so frontend can show status)
+app.get('/api/config', authMiddleware, (req, res) => {
+  res.json({ serverKeyConfigured: !!SERVER_API_KEY });
+});
+
 app.post('/api/chat', authMiddleware, async (req, res) => {
-  const { messages: inputMessages, model = 'glm-4-flash', thinkHarder = false, apiKey } = req.body;
+  const { messages: inputMessages, model = 'gemini-2.0-flash', thinkHarder = false, apiKey: clientKey } = req.body;
+  // Use server-side key first, fall back to client-provided key
+  const apiKey = SERVER_API_KEY || clientKey;
   if (!apiKey) {
     res.setHeader('Content-Type', 'text/event-stream');
-    res.write(`data: ${JSON.stringify({ type: 'error', message: '未设置 API Key，请点击设置按钮配置' })}\n\n`);
+    res.write(`data: ${JSON.stringify({ type: 'error', message: '未设置 API Key，请在设置页面配置或由服务端提供' })}\n\n`);
     res.write('data: [DONE]\n\n');
     res.end();
     return;
@@ -300,18 +221,6 @@ app.post('/api/chat', authMiddleware, async (req, res) => {
   try {
     let messages = [...inputMessages];
 
-    // Extract images from messages for tool-based analysis
-    const hasImages = messages.some(m =>
-      m.role === 'user' && Array.isArray(m.content) &&
-      m.content.some(c => c.type === 'image_url')
-    );
-    let storedImages = [];
-    if (hasImages) {
-      const extracted = extractImages(messages);
-      messages = extracted.messages;
-      storedImages = extracted.images;
-    }
-
     if (thinkHarder) {
       messages = [
         { role: 'system', content: 'Think step by step with great detail. Show your thorough reasoning process before the final answer.' },
@@ -321,13 +230,11 @@ app.post('/api/chat', authMiddleware, async (req, res) => {
 
     let maxIter = 5;
     let browseCount = 0;
-    const MAX_BROWSE = 1;
-    // Only include analyze_image when there are images
-    const toolsForRequest = hasImages ? TOOLS : TOOLS.filter(t => t.function.name !== 'analyze_image');
+    const MAX_BROWSE = 3;
+
     while (maxIter-- > 0) {
-      const shouldIncludeTools = browseCount < MAX_BROWSE;
       const body = { model, messages, stream: true };
-      if (shouldIncludeTools) body.tools = toolsForRequest;
+      if (browseCount < MAX_BROWSE) body.tools = TOOLS;
       const apiRes = await makeStreamRequest(body, apiKey);
       const result = await processStream(apiRes, res);
 
@@ -350,8 +257,6 @@ app.post('/api/chat', authMiddleware, async (req, res) => {
           if (tc.function.name === 'web_browse') {
             browseCount++;
             toolResult = await fetchPage(args.url);
-          } else if (tc.function.name === 'analyze_image') {
-            toolResult = await analyzeImages(storedImages, apiKey);
           } else {
             toolResult = `Unknown tool: ${tc.function.name}`;
           }

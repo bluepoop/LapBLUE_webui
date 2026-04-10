@@ -350,7 +350,7 @@ body{background-image:
       </a>
       <a class="nav-link active" data-tab="chat">
         <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg></span>
-        <span class="nav-label">GLM 聊天</span>
+        <span class="nav-label">Gemini 聊天</span>
       </a>
       <a class="nav-link" data-tab="terminal">
         <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg></span>
@@ -398,14 +398,12 @@ body{background-image:
       <div id="chat-main">
         <div id="chat-header">
           <label>Model: <select id="model">
-            <option value="glm-5">glm-5</option>
-            <option value="glm-5-turbo">glm-5-turbo</option>
-            <option value="glm-4-plus">glm-4-plus</option>
-            <option value="glm-4">glm-4</option>
-            <option value="glm-4-flash" selected>glm-4-flash</option>
-            <option value="glm-4-long">glm-4-long</option>
-            <option value="glm-4-air">glm-4-air</option>
-            <option value="glm-4-airx">glm-4-airx</option>
+            <option value="gemini-2.5-flash-preview-04-17">gemini-2.5-flash</option>
+            <option value="gemini-2.5-pro-preview-03-25">gemini-2.5-pro</option>
+            <option value="gemini-2.0-flash" selected>gemini-2.0-flash</option>
+            <option value="gemini-2.0-flash-thinking-exp">gemini-2.0-flash-thinking</option>
+            <option value="gemini-1.5-pro">gemini-1.5-pro</option>
+            <option value="gemini-1.5-flash">gemini-1.5-flash</option>
           </select></label>
           <label><input type="checkbox" id="think-harder"> 深度思考</label>
           <span id="status" style="color:#aaa;font-size:.75rem"></span>
@@ -449,9 +447,13 @@ body{background-image:
       <div id="settings-content">
         <div class="settings-row">
           <label>API Key</label>
-          <input type="text" id="api-key-input" placeholder="粘贴你的 API Key">
+          <input type="text" id="api-key-input" placeholder="粘贴 Gemini API Key（服务端已配置时可留空）">
           <button class="settings-save-btn" onclick="saveSettings()">保存</button>
           <span id="api-key-status" class="settings-status">已保存</span>
+        </div>
+        <div class="settings-row">
+          <label></label>
+          <span id="server-key-status" style="font-size:.8rem;color:#aaa"></span>
         </div>
       </div>
     </div>
@@ -476,6 +478,18 @@ var username = localStorage.getItem('glm_user') || '';
 if (!token) window.location.href = '/';
 document.getElementById('user-name').textContent = username;
 document.getElementById('user-avatar').textContent = (username || '?')[0].toUpperCase();
+
+var serverKeyConfigured = false;
+fetch('/api/config', { headers: { 'Authorization': 'Bearer ' + token } })
+  .then(function(r) { return r.json(); })
+  .then(function(d) {
+    serverKeyConfigured = d.serverKeyConfigured;
+    var el = document.getElementById('server-key-status');
+    if (el) el.textContent = serverKeyConfigured ? '✓ 服务端已配置 Gemini API Key，无需填写' : '服务端未配置 API Key，请手动填写';
+    // Only redirect to settings if no server key and no local key
+    if (!serverKeyConfigured && !apiKey) openSettings();
+  })
+  .catch(function() {});
 
 // ── Encrypted Text effect for username ──
 var encryptedAnim = null;
@@ -605,7 +619,6 @@ var pendingImages=[],isStreaming=false,
     apiKey=localStorage.getItem('glm_api_key')||'',
     conversations=JSON.parse(localStorage.getItem('glm_conversations')||'{}'),
     currentId=localStorage.getItem('glm_current_chat')||'';
-if(!apiKey)openSettings();
 function getMessages(){return conversations[currentId]?conversations[currentId].messages:[]}
 function save(){localStorage.setItem('glm_conversations',JSON.stringify(conversations));localStorage.setItem('glm_current_chat',currentId)}
 function genId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
