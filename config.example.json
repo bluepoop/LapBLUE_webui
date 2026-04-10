@@ -1,0 +1,5 @@
+{
+  "apiKey": "your-gemini-api-key-here",
+  "baseUrl": "https://api.mczbc.cn",
+  "port": 3000
+}

@@ -11,11 +11,15 @@ const { setup: setupTerminal } = require('./terminal');
 const app = express();
 const DEFAULT_PORT = 3000;
 
-// Gemini API via OpenAI-compatible proxy
-// Read from env vars: GOOGLE_GEMINI_BASE_URL, GEMINI_API_KEY
-const GEMINI_BASE = (process.env.GOOGLE_GEMINI_BASE_URL || 'https://api.mczbc.cn').replace(/\/$/, '');
+// Config: read from config.json first, then fall back to env vars
+// config.json format: { "apiKey": "sk-...", "baseUrl": "https://api.mczbc.cn", "port": 3000 }
+let _cfg = {};
+try { _cfg = JSON.parse(fs.readFileSync(path.join(__dirname, 'config.json'), 'utf-8')); } catch {}
+
+const GEMINI_BASE = ((_cfg.baseUrl || process.env.GOOGLE_GEMINI_BASE_URL || 'https://api.mczbc.cn')).replace(/\/$/, '');
 const DEFAULT_API_URL = `${GEMINI_BASE}/v1/chat/completions`;
-const SERVER_API_KEY = process.env.GEMINI_API_KEY || '';
+const SERVER_API_KEY = _cfg.apiKey || process.env.GEMINI_API_KEY || '';
+const CONFIG_PORT = _cfg.port || undefined;
 
 let API_URL = DEFAULT_API_URL;
 
@@ -280,7 +284,7 @@ app.post('/api/chat', authMiddleware, async (req, res) => {
 
 function setupServer(options = {}) {
   if (options.apiUrl) API_URL = options.apiUrl;
-  const port = options.port || DEFAULT_PORT;
+  const port = options.port || CONFIG_PORT || DEFAULT_PORT;
   const server = http.createServer(app);
   const wss = new WebSocket.Server({ server, path: '/ws/terminal' });
   setupTerminal(app, wss, SESSIONS);

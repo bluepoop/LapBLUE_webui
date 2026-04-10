@@ -2,3 +2,4 @@ node_modules/
 workspaces/*/
 *.log
 .env
+config.json
