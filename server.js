@@ -199,7 +199,7 @@ app.get('/api/config', authMiddleware, (req, res) => {
 });
 
 app.post('/api/chat', authMiddleware, async (req, res) => {
-  const { messages: inputMessages, model = 'gemini-2.0-flash', thinkHarder = false, apiKey: clientKey } = req.body;
+  const { messages: inputMessages, model = 'gemini-3.1-pro-preview', thinkHarder = false, apiKey: clientKey } = req.body;
   // Use server-side key first, fall back to client-provided key
   const apiKey = SERVER_API_KEY || clientKey;
   if (!apiKey) {
