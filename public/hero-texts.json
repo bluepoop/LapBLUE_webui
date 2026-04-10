@@ -1,0 +1,25 @@
+[
+  {
+    "words": [
+      {"text": "Hello", "color": "#fff", "size": "5rem"},
+      {"text": "World?", "color": "#fff", "size": "5rem"}
+    ],
+    "subtitle": "too classic"
+  },
+  {
+    "words": [
+      {"text": "It", "color": "#44f3e7", "size": "5rem"},
+      {"text": "from", "color": "#fff", "size": "5rem"},
+      {"text": "Bit", "color": "#fff", "size": "5rem"}
+    ],
+    "subtitle": "Laplace's Demon"
+  },
+  {
+    "words": [
+      {"text": "Think", "color": "#fff", "size": "5rem"},
+      {"text": "with", "color": "#fff", "size": "5rem"},
+      {"text": "Laplace", "color": "#44f3e7", "size": "5rem"}
+    ],
+    "subtitle": "Claude Sucks"
+  }
+]
