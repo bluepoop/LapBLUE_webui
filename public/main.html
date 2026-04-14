@@ -1537,7 +1537,7 @@ document.getElementById('um-overlay').addEventListener('keydown', function(e) {
     "https://assets.aceternity.com/cloudinary_bkp/Moving_Border_yn78lv.png",
     "https://assets.aceternity.com/multi-step-loader.png",
     "https://assets.aceternity.com/vortex.png",
-    "https://assets.aceternity.com/wobble-card.png",
+    { type:'link-img', src:'/vps-preview.png', href:'/vps', minLevel:4 },
   ];
 
   // 原版分列：Math.ceil(n/4)，每列连续切片
@@ -1573,6 +1573,19 @@ document.getElementById('um-overlay').addEventListener('keydown', function(e) {
           img.className = 'mq-img';
           img.loading = 'lazy';
           colEl.appendChild(img);
+        } else if (item.type === 'link-img') {
+          // 可点击的真实图片
+          var a = document.createElement('a');
+          a.href = item.href || '#';
+          a.style.display = 'block';
+          var img2 = document.createElement('img');
+          img2.src = item.src;
+          img2.alt = '';
+          img2.className = 'mq-img';
+          img2.loading = 'lazy';
+          img2.style.cursor = 'pointer';
+          a.appendChild(img2);
+          colEl.appendChild(a);
         } else {
           // 特殊功能卡片
           var a = document.createElement('a');
