@@ -1508,6 +1508,7 @@ document.getElementById('um-overlay').addEventListener('keydown', function(e) {
   // 30 张原版 Demo 图片 + 特殊功能卡片（对象格式）
   var ITEMS = [
     "https://assets.aceternity.com/cloudinary_bkp/3d-card.png",
+    { type:'link-img', src:'/vps-preview.png', href:'/vps' },
     "https://assets.aceternity.com/animated-modal.png",
     "https://assets.aceternity.com/animated-testimonials.webp",
     "https://assets.aceternity.com/cloudinary_bkp/Tooltip_luwy44.png",
@@ -1538,7 +1539,6 @@ document.getElementById('um-overlay').addEventListener('keydown', function(e) {
     "https://assets.aceternity.com/cloudinary_bkp/Moving_Border_yn78lv.png",
     "https://assets.aceternity.com/multi-step-loader.png",
     "https://assets.aceternity.com/vortex.png",
-    { type:'link-img', src:'/vps-preview.png', href:'/vps' },
   ];
 
   // 原版分列：Math.ceil(n/4)，每列连续切片
