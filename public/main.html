@@ -333,18 +333,6 @@ body{background-image:
   margin-bottom:6px;text-align:left;line-height:1.2;
 }
 #more-hero p{color:rgba(0,0,0,.45);font-size:.82rem;text-align:left}
-#more-cards{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;pointer-events:auto;}
-.more-card{
-  display:flex;flex-direction:column;gap:3px;
-  background:rgba(255,255,255,0.88);backdrop-filter:blur(10px);
-  border:1px solid rgba(0,0,0,0.08);border-radius:12px;
-  padding:11px 15px;cursor:pointer;min-width:118px;
-  transition:transform .2s,box-shadow .2s;
-}
-.more-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,0.14);}
-.more-card-icon{font-size:1.25rem;line-height:1;margin-bottom:3px;}
-.more-card-title{font-size:.85rem;font-weight:700;color:#111;}
-.more-card-desc{font-size:.7rem;color:rgba(0,0,0,.42);}
 
 /* flex 居中容器，溢出裁剪 */
 #marquee-scene{
@@ -636,13 +624,6 @@ body{background-image:
       <div id="more-hero">
         <h2>探索 LapTech</h2>
         <p>点击卡片跳转功能入口</p>
-        <div id="more-cards">
-          <div class="more-card" id="vps-card" style="display:none" onclick="window.location.href='/vps'">
-            <span class="more-card-icon">🌐</span>
-            <span class="more-card-title">LapVPS</span>
-            <span class="more-card-desc">Connect the World</span>
-          </div>
-        </div>
       </div>
       <!-- 3D marquee，结构完全照抄 Aceternity 原版 -->
       <div id="marquee-scene">
@@ -802,9 +783,6 @@ function applyPermissions() {
   // 显示/隐藏用户管理区块
   var umSection = document.getElementById('um-section');
   if (umSection) umSection.style.display = userLevel >= 2 ? '' : 'none';
-  // 更多 tab：bluepoop 专属卡片（level >= 4）
-  var vpsCard = document.getElementById('vps-card');
-  if (vpsCard) vpsCard.style.display = userLevel >= 4 ? '' : 'none';
 }
 
 function switchTab(tab) {

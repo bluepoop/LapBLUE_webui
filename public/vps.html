@@ -132,7 +132,7 @@
 <script>
 // ── Auth check ──
 (function(){
-  var token = localStorage.getItem('lapblue_token');
+  var token = localStorage.getItem('glm_token');
   if (!token) { showErr(); return; }
   fetch('/api/me', { headers: { 'Authorization': 'Bearer ' + token } })
     .then(function(r){ return r.json(); })
