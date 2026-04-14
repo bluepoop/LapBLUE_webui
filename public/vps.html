@@ -17,12 +17,12 @@
 
   <style>
     *{box-sizing:border-box;margin:0;padding:0}
-    html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0f0f0;color:#000}
+    html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#d4d4d4;color:#000}
 
     /* ── auth error ── */
     #auth-err{
       display:none;position:fixed;inset:0;z-index:200;
-      background:#f0f0f0;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+      background:#d4d4d4;flex-direction:column;align-items:center;justify-content:center;gap:12px;
     }
     #auth-err p{color:#666;font-size:.9rem}
     #auth-err a{color:#6366f1;text-decoration:none;font-size:.85rem}
@@ -34,7 +34,7 @@
       display:flex;flex-direction:column; /* column so buttons go below */
       align-items:center;justify-content:center;
       min-height:100vh;
-      background:#f0f0f0;
+      background:#d4d4d4;
       position:relative;width:100%;
     }
 
@@ -53,30 +53,22 @@
     /* ── motion.div: title + description ──
        initial opacity:0 y:20  →  animate opacity:1 y:0  duration:1s */
     #globe-text{
-      position:relative;z-index:20;
+      position:absolute;
+      top:12%;           /* 居中偏上 */
+      left:0;right:0;
+      z-index:20;
+      text-align:center;
       animation:textFadeUp 1s ease forwards;
     }
     @keyframes textFadeUp{
       from{opacity:0;transform:translateY(20px)}
       to  {opacity:1;transform:translateY(0)}
     }
-
-    /* h2: text-center text-xl md:text-4xl font-bold text-black */
     #globe-text h2{
-      text-align:center;
-      font-size:clamp(1.25rem,4vw,2.25rem); /* xl → 4xl */
+      font-size:clamp(2.5rem,8vw,4.5rem); /* 原来的 2× */
       font-weight:700;
       color:#000;
-    }
-
-    /* p: text-center text-base md:text-lg font-normal text-neutral-700 max-w-md mt-2 mx-auto */
-    #globe-text p{
-      text-align:center;
-      font-size:clamp(1rem,2vw,1.125rem);
-      font-weight:400;
-      color:#404040; /* neutral-700 */
-      max-width:28rem;
-      margin:.5rem auto 0;
+      line-height:1.2;
     }
 
     /* ── bottom gradient ──
@@ -86,7 +78,7 @@
       position:absolute;
       width:100%;bottom:0;left:0;right:0;
       height:10rem;
-      background:linear-gradient(to bottom,transparent,#f0f0f0);
+      background:linear-gradient(to bottom,transparent,#d4d4d4);
       pointer-events:none;user-select:none;
       z-index:40;
     }
@@ -96,12 +88,12 @@
     #globe-wrap{
       position:absolute;
       width:100%;
-      bottom:-15rem;   /* 3× -bottom-20 */
-      height:54rem;    /* 3× h-72 */
+      bottom:0;        /* 上移：使地球中心靠近容器下沿，露出上半球 */
+      height:100%;
       z-index:10;
     }
     @media(min-width:768px){
-      #globe-wrap{height:100%} /* md:h-full */
+      #globe-wrap{bottom:10rem;height:110%} /* 桌面端再往上推一点 */
     }
     #globe-canvas{
       width:100%;height:100%;display:block;
@@ -148,11 +140,9 @@
   <!-- GlobeDemo root div (translated from JSX) -->
   <div id="globe-container">
 
-    <!-- motion.div: title + description -->
+    <!-- motion.div: title -->
     <div id="globe-text">
-      <h2>We sell soap worldwide</h2>
-      <p>This globe is interactive and customizable. Have fun with it, and
-        don&apos;t forget to share it. :)</p>
+      <h2>LapVPS Connect Us --free world</h2>
     </div>
 
     <!-- bottom gradient fade -->
