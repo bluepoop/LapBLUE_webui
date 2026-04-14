@@ -17,12 +17,12 @@
 
   <style>
     *{box-sizing:border-box;margin:0;padding:0}
-    html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#d4d4d4;color:#000}
+    html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0f0f0;color:#000}
 
     /* ── auth error ── */
     #auth-err{
       display:none;position:fixed;inset:0;z-index:200;
-      background:#d4d4d4;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+      background:#f0f0f0;flex-direction:column;align-items:center;justify-content:center;gap:12px;
     }
     #auth-err p{color:#666;font-size:.9rem}
     #auth-err a{color:#6366f1;text-decoration:none;font-size:.85rem}
@@ -34,7 +34,7 @@
       display:flex;flex-direction:column; /* column so buttons go below */
       align-items:center;justify-content:center;
       min-height:100vh;
-      background:#d4d4d4;
+      background:#f0f0f0;
       position:relative;width:100%;
     }
 
@@ -46,7 +46,7 @@
       width:100%;
       position:relative;
       overflow:hidden;
-      height:120rem;   /* 3× original 40rem */
+      height:70rem;
       padding:0 1rem;
     }
 
@@ -54,7 +54,7 @@
        initial opacity:0 y:20  →  animate opacity:1 y:0  duration:1s */
     #globe-text{
       position:absolute;
-      top:12%;           /* 居中偏上 */
+      top:5%;
       left:0;right:0;
       z-index:20;
       text-align:center;
@@ -78,7 +78,7 @@
       position:absolute;
       width:100%;bottom:0;left:0;right:0;
       height:10rem;
-      background:linear-gradient(to bottom,transparent,#d4d4d4);
+      background:linear-gradient(to bottom,transparent,#f0f0f0);
       pointer-events:none;user-select:none;
       z-index:40;
     }
@@ -88,12 +88,9 @@
     #globe-wrap{
       position:absolute;
       width:100%;
-      bottom:0;        /* 上移：使地球中心靠近容器下沿，露出上半球 */
+      bottom:-25rem;   /* 地球偏下，上半球露出，下半球被渐变遮住 */
       height:100%;
       z-index:10;
-    }
-    @media(min-width:768px){
-      #globe-wrap{bottom:10rem;height:110%} /* 桌面端再往上推一点 */
     }
     #globe-canvas{
       width:100%;height:100%;display:block;
@@ -103,7 +100,7 @@
     #action-btns{
       position:relative;z-index:50;
       display:flex;gap:12px;flex-wrap:wrap;justify-content:center;
-      padding:24px 16px 40px;
+      padding:8px 16px 28px;
     }
     .vps-btn{
       display:inline-flex;align-items:center;gap:8px;
