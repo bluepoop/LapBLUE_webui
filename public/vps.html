@@ -64,10 +64,17 @@
       to  {opacity:1;transform:translateY(0)}
     }
     #globe-text h2{
-      font-size:clamp(2.5rem,8vw,4.5rem); /* 原来的 2× */
+      font-size:clamp(2.5rem,8vw,4.5rem);
       font-weight:700;
       color:#000;
       line-height:1.2;
+    }
+    #globe-sub{
+      margin-top:.5rem;
+      font-size:clamp(.95rem,2vw,1.2rem);
+      color:#888;
+      font-weight:400;
+      letter-spacing:.02em;
     }
 
     /* ── bottom gradient ──
@@ -142,7 +149,8 @@
 
     <!-- motion.div: title -->
     <div id="globe-text">
-      <h2>LapVPS Connect Us --free world</h2>
+      <h2>LapVPS Connect Us</h2>
+      <p id="globe-sub">free world</p>
     </div>
 
     <!-- bottom gradient fade -->
