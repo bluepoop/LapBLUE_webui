@@ -56,9 +56,28 @@ body{background:#000;color:#e0e0e0;font-family:-apple-system,BlinkMacSystemFont,
 /* ── Login section ── */
 #login-section{
   position:relative;z-index:20;min-height:100vh;
-  display:flex;align-items:center;justify-content:center;
-  padding:4rem 1.5rem;background:#000;
+  display:flex;flex-direction:column;align-items:center;
+  padding:0 1.5rem;background:#000;
 }
+#login-main{
+  flex:1;display:flex;align-items:center;justify-content:center;
+  width:100%;padding:4rem 0 2rem;
+}
+
+/* ── Footer ── */
+#aurora-footer{
+  width:100%;padding-bottom:1.2rem;flex-shrink:0;
+}
+#footer-content{
+  display:flex;align-items:center;justify-content:center;
+  gap:1.2rem;flex-wrap:wrap;
+}
+#footer-content span,#footer-content a{
+  font-size:.72rem;color:#888;letter-spacing:.06em;
+  text-decoration:none;transition:color .25s;white-space:nowrap;
+}
+#footer-content a:hover{color:#bbb}
+.footer-sep{color:#555}
 
 /* Dot background — from Aceternity grid-and-dot-backgrounds */
 #dot-bg{
@@ -161,21 +180,32 @@ body{background:#000;color:#e0e0e0;font-family:-apple-system,BlinkMacSystemFont,
 <section id="login-section">
   <div id="dot-bg"></div>
   <div id="dot-fade"></div>
-  <div class="form-card" id="form-card">
-    <h2 class="form-title">欢迎回来</h2>
-    <p class="form-subtitle">登录以继续使用 LapBLUE</p>
-    <div id="login-error" style="display:none;background:#fef2f2;color:#dc2626;padding:.6rem .8rem;border-radius:8px;font-size:.85rem;margin-bottom:1rem;border:1px solid #fecaca"></div>
-    <form id="login-form">
-      <div class="field">
-        <label>用户名</label>
-        <input type="text" id="login-user" placeholder="请输入用户名" required>
-      </div>
-      <div class="field">
-        <label>密码</label>
-        <input type="password" id="login-pass" placeholder="••••••••" required>
-      </div>
-      <button class="submit-btn" type="submit" id="login-btn">登录</button>
-    </form>
+  <div id="login-main">
+    <div class="form-card" id="form-card">
+      <h2 class="form-title">欢迎回来</h2>
+      <p class="form-subtitle">登录以继续使用 LapBLUE</p>
+      <div id="login-error" style="display:none;background:#fef2f2;color:#dc2626;padding:.6rem .8rem;border-radius:8px;font-size:.85rem;margin-bottom:1rem;border:1px solid #fecaca"></div>
+      <form id="login-form">
+        <div class="field">
+          <label>用户名</label>
+          <input type="text" id="login-user" placeholder="请输入用户名" required>
+        </div>
+        <div class="field">
+          <label>密码</label>
+          <input type="password" id="login-pass" placeholder="••••••••" required>
+        </div>
+        <button class="submit-btn" type="submit" id="login-btn">登录</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div id="aurora-footer">
+    <div id="footer-content">
+      <span>LapBLUE</span>
+      <span class="footer-sep">·</span>
+      <span>蒙ICP备x号-x</span>
+    </div>
   </div>
 </section>
 

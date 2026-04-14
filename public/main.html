@@ -83,6 +83,17 @@ body{background-image:
   transition:opacity .25s ease .15s,transform .35s cubic-bezier(.16,1,.3,1) .1s,max-width .4s cubic-bezier(.16,1,.3,1) .05s;
 }
 
+/* ── 权限遮罩 ── */
+.tab-locked{
+  display:none;flex:1;flex-direction:column;align-items:center;justify-content:center;
+  gap:14px;background:#fff;margin:2px;border-radius:14px;border:1px solid #e5e5e5;
+}
+.tab-locked.active{display:flex}
+.tab-locked svg{opacity:.15}
+.tab-locked h2{font-size:1.1rem;font-weight:500;color:#a3a3a3}
+.tab-locked p{font-size:.85rem;color:#ccc}
+.lock-badge{display:inline-block;padding:3px 10px;border-radius:20px;background:#fef2f2;color:#dc2626;border:1px solid #fecaca;font-size:.75rem;font-weight:500}
+
 /* User */
 #sb-user{
   padding:12px 12px;border-top:1px solid #e0e0e0;
@@ -96,7 +107,6 @@ body{background-image:
 }
 .user-info{overflow:hidden;opacity:0;transform:translateX(-8px);max-width:0;transition:opacity .1s,transform .1s,max-width .3s}
 .user-name{font-size:.8rem;font-weight:500;color:#333}
-.user-role{font-size:.7rem;color:#999}
 #sidebar:hover .user-info{
   opacity:1;transform:translateX(0);max-width:180px;
   transition:opacity .25s ease .2s,transform .35s cubic-bezier(.16,1,.3,1) .12s,max-width .4s cubic-bezier(.16,1,.3,1) .08s;
@@ -141,6 +151,53 @@ body{background-image:
 .settings-save-btn:hover{background:#555}
 .settings-status{font-size:.8rem;color:#888;opacity:0;transition:opacity .3s}
 .settings-status.show{opacity:1}
+
+/* ── 用户管理 ── */
+.settings-section{margin-top:28px;padding-top:20px;border-top:1px solid #e5e5e5}
+.settings-section-title{font-size:.85rem;font-weight:600;color:#555;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.settings-section-title span{flex:1}
+#um-add-btn{padding:5px 14px;font-size:.78rem;background:#333;color:#fff;border:none;border-radius:6px;cursor:pointer;font-family:inherit;transition:background .15s}
+#um-add-btn:hover{background:#555}
+/* 用户表格 */
+#um-table{width:100%;border-collapse:collapse;font-size:.82rem}
+#um-table th{text-align:left;padding:7px 10px;color:#aaa;font-weight:500;border-bottom:1px solid #e5e5e5}
+#um-table td{padding:8px 10px;border-bottom:1px solid #f0f0f0;vertical-align:middle}
+#um-table tr:last-child td{border-bottom:none}
+#um-table tr:hover td{background:#fafafa}
+.um-role-badge{display:inline-block;padding:2px 9px;border-radius:20px;font-size:.72rem;font-weight:600;letter-spacing:.02em}
+.um-role-bluepoop{background:rgba(37,99,235,.08);color:#2563eb;border:1px solid rgba(37,99,235,.2)}
+.um-role-laplace{background:rgba(68,243,231,.1);color:#44f3e7;border:1px solid rgba(68,243,231,.35)}
+.um-role-admin{background:#dcfce7;color:#166534}
+.um-role-user{background:#f5f5f5;color:#737373}
+.um-role-self{background:#ede9fe;color:#5b21b6}
+/* password input 与 text input 同样式 */
+.settings-row input[type="password"]{flex:1;max-width:220px;padding:10px 14px;background:#f9f9f9;color:#171717;border:1px solid #e5e5e5;border-radius:8px;font-family:inherit;font-size:.9rem;outline:none;transition:border-color .2s}
+.settings-row input[type="password"]:focus{border-color:#333}
+.settings-err{font-size:.78rem;color:#dc2626;margin-left:2px;min-width:0}
+.um-actions{display:flex;gap:6px;flex-wrap:wrap}
+.um-btn{padding:3px 10px;font-size:.75rem;border:1px solid #e5e5e5;border-radius:5px;cursor:pointer;font-family:inherit;background:#fff;color:#555;transition:all .15s}
+.um-btn:hover{background:#f0f0f0;border-color:#d4d4d4}
+.um-btn.danger{border-color:#fecaca;color:#dc2626}
+.um-btn.danger:hover{background:#fef2f2}
+.um-inline-select{padding:3px 6px;font-size:.75rem;border:1px solid #e5e5e5;border-radius:5px;background:#fff;color:#555;font-family:inherit;cursor:pointer;outline:none}
+.um-inline-select:focus{border-color:#aaa}
+.um-empty{padding:20px;text-align:center;color:#ccc;font-size:.82rem}
+/* 用户管理弹窗 */
+#um-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:200;justify-content:center;align-items:center;backdrop-filter:blur(4px)}
+#um-overlay.show{display:flex}
+#um-card{background:#fff;padding:24px;border-radius:14px;max-width:380px;width:90%;border:1px solid #e5e5e5;box-shadow:0 8px 30px rgba(0,0,0,.08)}
+#um-card h3{margin-bottom:16px;color:#171717;font-size:1rem;font-weight:600}
+.um-field{margin-bottom:10px}
+.um-field label{display:block;font-size:.78rem;color:#888;margin-bottom:4px}
+.um-field input,.um-field select{width:100%;padding:8px 12px;background:#f9f9f9;color:#171717;border:1px solid #e5e5e5;border-radius:8px;font-family:inherit;font-size:.85rem;outline:none;transition:border-color .2s}
+.um-field input:focus,.um-field select:focus{border-color:#333}
+#um-card .btn-row{display:flex;gap:8px;margin-top:16px}
+#um-card .btn-row button{flex:1;padding:8px 0;border:none;border-radius:8px;cursor:pointer;font-family:inherit;font-size:.9rem;transition:all .15s}
+#um-card .btn-row .save{background:#333;color:#fff}
+#um-card .btn-row .save:hover{background:#555}
+#um-card .btn-row .cancel{background:#fff;color:#666;border:1px solid #e5e5e5}
+#um-card .btn-row .cancel:hover{background:#f5f5f5}
+#um-err{color:#dc2626;font-size:.78rem;margin-top:8px;min-height:16px}
 
 /* ── Chat tab ── */
 #tab-chat{display:none;flex-direction:row}
@@ -196,10 +253,12 @@ body{background-image:
   font-size:.9rem;
 }
 .msg:hover .msg-act{opacity:1}
-.msg-act{position:absolute;top:4px;right:6px;opacity:0;display:flex;gap:3px;transition:opacity .2s}
-.msg-act button{border:none;border-radius:4px;cursor:pointer;font-size:10px;padding:2px 6px}
-.btn-del{background:#fecaca;color:#dc2626}
-.btn-retry{background:#dbeafe;color:#2563eb}
+.msg-act{position:absolute;top:6px;right:8px;opacity:0;display:flex;gap:2px;transition:opacity .2s}
+.msg-act button{border:none;border-radius:5px;cursor:pointer;padding:4px;background:rgba(255,255,255,.85);backdrop-filter:blur(4px);color:#aaa;display:flex;align-items:center;justify-content:center;transition:background .15s,color .15s;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+.msg-act button:hover{background:#fff;color:#555;box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.msg-act button svg{width:13px;height:13px;display:block}
+.btn-del:hover{color:#dc2626!important}
+.btn-retry:hover{color:#2563eb!important}
 .msg.user{background:linear-gradient(135deg,#3b82f6,#2563eb);margin-left:auto;text-align:right;color:#fff}
 .msg.assistant{background:#fff;border:1px solid #e5e5e5}
 .msg.system{background:#fafafa;color:#999;font-style:italic;max-width:100%;border:1px dashed #e5e5e5}
@@ -259,7 +318,66 @@ body{background-image:
 
 
 
-/* ── Mobile ── */
+/* ── More tab ── */
+#tab-more{display:none;flex-direction:column;overflow:hidden;background:#f0f0f0;position:relative}
+#tab-more.active{display:flex}
+/* hero 文字：左下角空白区，不需要遮罩 */
+#more-hero{
+  position:absolute;inset:0;z-index:10;
+  display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;
+  padding:28px 32px;
+  pointer-events:none;
+}
+#more-hero h2{
+  color:#111;font-size:1.6rem;font-weight:800;letter-spacing:-.03em;
+  margin-bottom:6px;text-align:left;line-height:1.2;
+}
+#more-hero p{color:rgba(0,0,0,.45);font-size:.82rem;text-align:left}
+
+/* flex 居中容器，溢出裁剪 */
+#marquee-scene{
+  flex:1;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;
+}
+/* 固定 1720px 正方形（与原版一致），scale 翻倍让图片更好铺满屏幕 */
+#mq-sizer{
+  width:1720px;height:1720px;flex-shrink:0;
+  transform:scale(0.72);
+  transform-origin:center center;
+}
+@media(min-width:900px){#mq-sizer{transform:scale(0.88)}}
+@media(min-width:1280px){#mq-sizer{transform:scale(1.0)}}
+
+/* 3D 旋转网格：完全照抄原版 transform */
+#marquee-board{
+  position:relative;
+  top:384px;          /* top-96 */
+  right:50%;          /* 向左偏移 50% 以居中 */
+  transform:rotateX(55deg) rotateY(0deg) rotateZ(-45deg);
+  transform-origin:top left;
+  transform-style:preserve-3d;
+  width:100%;height:100%;
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:32px;
+}
+/* 每一列 */
+.mq-col{display:flex;flex-direction:column;align-items:flex-start;gap:32px;position:relative;}
+/* 偶数列(0,2)向下弹，奇数列(1,3)向上弹，与原版完全一致 */
+.mq-col.mq-down{animation:mqBounceDown 10s ease-in-out infinite alternate}
+.mq-col.mq-up  {animation:mqBounceUp   15s ease-in-out infinite alternate}
+@keyframes mqBounceDown{from{transform:translateY(0)}to{transform:translateY(100px)}}
+@keyframes mqBounceUp  {from{transform:translateY(0)}to{transform:translateY(-100px)}}
+/* 图片：970/700 比例，与原版一致 */
+.mq-img{
+  width:100%;aspect-ratio:970/700;
+  object-fit:cover;border-radius:8px;display:block;
+  box-shadow:0 0 0 1px rgba(0,0,0,.05);
+  transition:transform .3s ease;
+}
+.mq-img:hover{transform:translateY(-10px)}
+
 #mobile-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:40}
 #mobile-overlay.show{display:block}
 #mobile-toggle{
@@ -279,10 +397,22 @@ body{background-image:
 @media(max-width:768px){
   #app{margin:0;width:100%;height:100%;border-radius:0;border:none;box-shadow:none}
   #sidebar{position:fixed;left:-260px;z-index:50;width:250px!important;transition:left .35s cubic-bezier(.16,1,.3,1)}
-  #sidebar.mobile-open{left:0}
+  #sidebar.mobile-open{left:0;box-shadow:8px 0 30px rgba(0,0,0,.15)}
+  /* 移动端侧边栏展开时始终显示 nav-label */
+  #sidebar.mobile-open .nav-label{
+    opacity:1;transform:translateX(0);max-width:180px;
+  }
+  #sidebar.mobile-open .logo-text-group{
+    opacity:1;transform:translateX(0);
+  }
+  #sidebar.mobile-open .user-info{
+    opacity:1;transform:translateX(0);max-width:180px;
+  }
   #mobile-toggle{display:flex}
   #chat-sidebar{display:none}
   .msg{max-width:95%;font-size:.85rem}
+  /* chat-header 左侧留出汉堡按钮的空间，避免遮挡 model 选择器 */
+  #chat-header{padding-left:54px}
 }
 /* ── Terminal tab ── */
 #tab-terminal{display:none;flex-direction:column}
@@ -293,7 +423,18 @@ body{background-image:
 #ws-bar button{background:#f9f9f9;border:1px solid #e5e5e5;border-radius:6px;color:#666;cursor:pointer;padding:4px 10px;font-size:.8rem;transition:all .15s}
 #ws-bar button:hover{background:#f0f0f0;color:#333}
 #terminal-split{flex:1;display:flex;overflow:hidden}
-#file-panel{width:30%;min-width:200px;border-right:1px solid #e5e5e5;display:flex;flex-direction:column;background:#fafafa}
+#file-panel{width:30%;min-width:200px;border-right:1px solid #e5e5e5;display:flex;flex-direction:column;background:#fafafa;transition:width .15s ease}
+#file-panel.collapsed{width:0!important;min-width:0;overflow:hidden;border-right:none}
+/* 拖拽条 */
+#fp-resizer{width:5px;background:transparent;cursor:col-resize;flex-shrink:0;transition:background .15s;z-index:10}
+#fp-resizer:hover,#fp-resizer.dragging{background:#d0d0d0}
+/* 展开箭头（文件面板折叠时显示） */
+#fp-toggle{display:none;position:absolute;top:8px;left:8px;z-index:20;
+  width:22px;height:22px;background:#f0f0f0;border:1px solid #ddd;
+  border-radius:5px;cursor:pointer;align-items:center;justify-content:center;
+  font-size:12px;color:#666;transition:background .15s;user-select:none}
+#fp-toggle:hover{background:#e0e0e0;color:#333}
+#term-panel{flex:1;display:flex;flex-direction:column;background:#1e1e1e;min-width:0;position:relative}
 #file-path{padding:6px 10px;font-size:.75rem;color:#888;border-bottom:1px solid #eee;background:#f5f5f5}
 #file-list{flex:1;overflow-y:auto;padding:4px}
 .tree-item{display:flex;align-items:center;padding:4px 10px;cursor:pointer;border-radius:4px;font-size:.85rem;gap:4px;transition:background .1s;user-select:none}
@@ -356,6 +497,10 @@ body{background-image:
         <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg></span>
         <span class="nav-label">终端</span>
       </a>
+      <a class="nav-link" data-tab="more">
+        <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg></span>
+        <span class="nav-label">更多</span>
+      </a>
       <a class="nav-link" data-tab="settings">
         <span class="nav-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span>
         <span class="nav-label">设置</span>
@@ -370,7 +515,6 @@ body{background-image:
       <div class="user-avatar" id="user-avatar"></div>
       <div class="user-info">
         <div class="user-name" id="user-name"></div>
-        <div class="user-role">用户</div>
       </div>
     </div>
   </aside>
@@ -399,6 +543,7 @@ body{background-image:
         <div id="chat-header">
           <label>Model: <select id="model">
             <option value="gemini-3.1-pro-preview" selected>gemini-3.1-pro (推荐)</option>
+            <option value="gemini-3-pro-preview">gemini-3-pro</option>
             <option value="gemini-3-flash-preview">gemini-3-flash (快速)</option>
             <option value="gemini-3.1-flash-image">gemini-3.1-flash-image (图片)</option>
           </select></label>
@@ -420,6 +565,22 @@ body{background-image:
       </div>
     </div>
 
+    <!-- 无权访问终端的锁定面板 -->
+    <div id="tab-terminal-locked" class="tab-locked">
+      <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <h2>无权访问</h2>
+      <p>终端功能仅对授权用户开放</p>
+      <span class="lock-badge">🔒 权限不足</span>
+    </div>
+
+    <!-- 无权访问操作台的锁定面板 -->
+    <div id="tab-dashboard-locked" class="tab-locked">
+      <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      <h2>无权访问</h2>
+      <p>操作台仅对管理员及以上用户开放</p>
+      <span class="lock-badge">🔒 权限不足</span>
+    </div>
+
     <div id="tab-terminal" class="tab-panel">
       <div id="ws-bar">
         <select id="ws-select"><option value="">-- 选择工作区 --</option></select>
@@ -433,8 +594,29 @@ body{background-image:
           <div id="upload-progress"><div id="upload-bar-track"><div id="upload-bar-fill"></div></div><span id="upload-text">0%</span></div>
           <div id="file-drop">拖拽文件到此处上传</div>
         </div>
+        <div id="fp-resizer"></div>
         <div id="term-panel">
+          <div id="fp-toggle" title="展开文件面板">▶</div>
           <div id="terminal-container"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-more" class="tab-panel">
+      <!-- hero 文字叠在 marquee 上方 -->
+      <div id="more-hero">
+        <h2>探索 LapTech</h2>
+        <p>点击卡片跳转功能入口</p>
+      </div>
+      <!-- 3D marquee，结构完全照抄 Aceternity 原版 -->
+      <div id="marquee-scene">
+        <div id="mq-sizer">
+          <div id="marquee-board">
+            <div class="mq-col mq-down" id="col1"></div>
+            <div class="mq-col mq-up"   id="col2"></div>
+            <div class="mq-col mq-down" id="col3"></div>
+            <div class="mq-col mq-up"   id="col4"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -442,6 +624,8 @@ body{background-image:
     <div id="tab-settings" class="tab-panel">
       <div id="welcome-text"><span class="prefix">Welcome, </span><span id="encrypted-username"></span></div>
       <div id="settings-content">
+
+        <!-- API Key -->
         <div class="settings-row">
           <label>API Key</label>
           <input type="text" id="api-key-input" placeholder="粘贴 Gemini API Key（服务端已配置时可留空）">
@@ -452,6 +636,53 @@ body{background-image:
           <label></label>
           <span id="server-key-status" style="font-size:.8rem;color:#aaa"></span>
         </div>
+
+        <!-- 账号安全 -->
+        <div class="settings-section">
+          <div class="settings-section-title">
+            <span>账号安全</span>
+            <span id="my-role-badge" class="um-role-badge" style="margin-left:auto"></span>
+          </div>
+          <!-- 修改密码 -->
+          <div class="settings-row">
+            <label>修改密码</label>
+            <input type="password" id="old-pwd" placeholder="当前密码">
+            <input type="password" id="new-pwd" placeholder="新密码（至少4位）">
+            <button class="settings-save-btn" onclick="changePassword()">修改</button>
+            <span id="pwd-status" class="settings-status"></span>
+            <span id="pwd-err" class="settings-err"></span>
+          </div>
+          <!-- 修改用户名 -->
+          <div class="settings-row">
+            <label>修改用户名</label>
+            <input type="text" id="new-uname" placeholder="新用户名（2-32位）" style="flex:1;max-width:220px;padding:10px 14px;background:#f9f9f9;color:#171717;border:1px solid #e5e5e5;border-radius:8px;font-family:inherit;font-size:.9rem;outline:none;transition:border-color .2s">
+            <input type="password" id="uname-pwd" placeholder="当前密码（验证）">
+            <button class="settings-save-btn" onclick="changeUsername()">修改</button>
+            <span id="uname-status" class="settings-status"></span>
+            <span id="uname-err" class="settings-err"></span>
+          </div>
+        </div>
+
+        <!-- 用户管理（level >= 2 才显示） -->
+        <div class="settings-section" id="um-section" style="display:none">
+          <div class="settings-section-title">
+            <span>用户管理</span>
+            <button id="um-add-btn" onclick="umOpenCreate()">+ 新建用户</button>
+          </div>
+          <table id="um-table">
+            <thead>
+              <tr>
+                <th>用户名</th>
+                <th>权限</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody id="um-tbody">
+              <tr><td colspan="3" class="um-empty">加载中...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
       </div>
     </div>
   </main>
@@ -469,12 +700,120 @@ body{background-image:
   </div>
 </div>
 
+<!-- 用户管理弹窗 -->
+<div id="um-overlay">
+  <div id="um-card">
+    <h3 id="um-card-title">新建用户</h3>
+    <div class="um-field" id="um-username-field">
+      <label>用户名</label>
+      <input type="text" id="um-username-input" placeholder="字母/数字/下划线，2-32位">
+    </div>
+    <div class="um-field" id="um-password-field">
+      <label id="um-password-label">密码</label>
+      <input type="text" id="um-password-input" placeholder="至少4位">
+    </div>
+    <div class="um-field" id="um-role-field">
+      <label>权限角色</label>
+      <select id="um-role-select"></select>
+    </div>
+    <div id="um-err"></div>
+    <div class="btn-row">
+      <button class="cancel" onclick="umCloseOverlay()">取消</button>
+      <button class="save" id="um-save-btn" onclick="umSave()">创建</button>
+    </div>
+  </div>
+</div>
+
 <script>
 var token = localStorage.getItem('glm_token');
 var username = localStorage.getItem('glm_user') || '';
 if (!token) window.location.href = '/';
+
+// ── 权限系统 ──
+// level: 4=laplace(超管) 3=bluepoop(高级) 2=admin(管理员) 1=普通用户
+var userLevel = 1;
+var userRole = 'user';
+
+// Tab 权限要求: 哪些 tab 需要什么最低 level
+var TAB_MIN_LEVEL = {
+  'dashboard': 2,   // 管理员及以上
+  'terminal': 3,    // 高级及以上 (bluepoop/laplace)
+  'more': 1,
+  'chat': 1,
+  'settings': 1,
+};
+
+// 更多里 卡片权限
+var CARD_MIN_LEVEL = {
+  'terminal': 3,    // 终端卡片
+  'dashboard': 2,   // 操作台卡片
+};
+
+function applyPermissions() {
+  // 隐藏无权限的 nav-link
+  document.querySelectorAll('#sb-nav .nav-link[data-tab]').forEach(function(link) {
+    var tab = link.getAttribute('data-tab');
+    var minLevel = TAB_MIN_LEVEL[tab] || 1;
+    link.style.display = userLevel < minLevel ? 'none' : '';
+  });
+  // 账号安全区：角色徽章（右上角）
+  var roleBadge = document.getElementById('my-role-badge');
+  if (roleBadge) {
+    var ROLE_LABEL_MAP = {bluepoop:'bluepoop',laplace:'laplace',admin:'管理员',user:'用户'};
+    roleBadge.textContent = ROLE_LABEL_MAP[userRole] || userRole;
+    roleBadge.className = 'um-role-badge um-role-' + userRole;
+  }
+  // 显示/隐藏用户管理区块
+  var umSection = document.getElementById('um-section');
+  if (umSection) umSection.style.display = userLevel >= 2 ? '' : 'none';
+}
+
+function switchTab(tab) {
+  var minLevel = TAB_MIN_LEVEL[tab] || 1;
+  document.querySelectorAll('#sb-nav .nav-link').forEach(function(l){ l.classList.remove('active'); });
+  var link = document.querySelector('#sb-nav .nav-link[data-tab="'+tab+'"]');
+  if (link) link.classList.add('active');
+
+  // 隐藏所有 panel（包括 locked）
+  document.querySelectorAll('.tab-panel, .tab-locked').forEach(function(p){ p.classList.remove('active'); });
+
+  if (userLevel < minLevel) {
+    // 显示锁定面板
+    var locked = document.getElementById('tab-'+tab+'-locked');
+    if (locked) { locked.classList.add('active'); return; }
+  }
+  var panel = document.getElementById('tab-'+tab);
+  if (panel) panel.classList.add('active');
+  if (tab === 'settings') { runEncryptedText(); if (userLevel >= 2) umLoadUsers(); }
+  if (tab === 'terminal') loadWsList();
+}
+
+// 全局拦截 401，token 失效时自动退出到登录页
+var _origFetch = window.fetch;
+window.fetch = function(url, opts) {
+  return _origFetch(url, opts).then(function(res) {
+    if (res.status === 401) {
+      localStorage.removeItem('glm_token');
+      localStorage.removeItem('glm_user');
+      window.location.href = '/';
+    }
+    return res;
+  });
+};
 document.getElementById('user-name').textContent = username;
 document.getElementById('user-avatar').textContent = (username || '?')[0].toUpperCase();
+
+// 获取用户权限
+fetch('/api/me', { headers: { 'Authorization': 'Bearer ' + token } })
+  .then(function(r) { return r.json(); })
+  .then(function(d) {
+    userLevel = d.level || 1;
+    userRole = d.role || 'user';
+    applyPermissions();
+    // 权限加载后重新初始化 marquee（按权限过滤卡片）
+    if (window._reinitMarquee) window._reinitMarquee();
+  })
+  .catch(function() {});
 
 var serverKeyConfigured = false;
 fetch('/api/config', { headers: { 'Authorization': 'Bearer ' + token } })
@@ -591,12 +930,8 @@ document.querySelectorAll('#sb-nav .nav-link').forEach(function(link){
   link.addEventListener('click', function(){
     var tab = this.getAttribute('data-tab');
     if (!tab) return;
-    document.querySelectorAll('#sb-nav .nav-link').forEach(function(l){ l.classList.remove('active'); });
-    this.classList.add('active');
-    document.querySelectorAll('.tab-panel').forEach(function(p){ p.classList.remove('active'); });
-    document.getElementById('tab-' + tab).classList.add('active');
+    switchTab(tab);
     document.getElementById('sidebar').classList.remove('mobile-open');
-    if (tab === 'settings') runEncryptedText();
     document.getElementById('mobile-overlay').classList.remove('show');
   });
 });
@@ -614,10 +949,12 @@ var chatEl=document.getElementById('chat-messages'),inputEl=document.getElementB
     sendBtn=document.getElementById('send-btn'),chatListEl=document.getElementById('chat-list');
 var pendingImages=[],isStreaming=false,
     apiKey=localStorage.getItem('glm_api_key')||'',
-    conversations=JSON.parse(localStorage.getItem('glm_conversations')||'{}'),
-    currentId=localStorage.getItem('glm_current_chat')||'';
+    CONV_KEY='glm_conversations_'+username,
+    CHAT_KEY='glm_current_chat_'+username,
+    conversations=JSON.parse(localStorage.getItem(CONV_KEY)||'{}'),
+    currentId=localStorage.getItem(CHAT_KEY)||'';
 function getMessages(){return conversations[currentId]?conversations[currentId].messages:[]}
-function save(){localStorage.setItem('glm_conversations',JSON.stringify(conversations));localStorage.setItem('glm_current_chat',currentId)}
+function save(){localStorage.setItem(CONV_KEY,JSON.stringify(conversations));localStorage.setItem(CHAT_KEY,currentId)}
 function genId(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
 function escHtml(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
 function getTitle(m){if(typeof m==='string')return m.slice(0,30);if(Array.isArray(m)){var t=m.find(function(c){return c.type==='text'});return t?t.text.slice(0,30):'(图片)'}return'(消息)'}
@@ -626,10 +963,11 @@ function switchChat(id){if(isStreaming)return;currentId=id;save();renderChatList
 function deleteChat(id,e){e.stopPropagation();delete conversations[id];if(currentId===id){var k=Object.keys(conversations);currentId=k.length>0?k[k.length-1]:''}save();renderChatList();renderMessages()}
 function renderChatList(){var s=Object.values(conversations).sort(function(a,b){return b.created-a.created});var h='';for(var i=0;i<s.length;i++){var c=s[i];h+='<div class="ci'+(c.id===currentId?' active':'')+'" onclick="switchChat(\''+c.id+'\')"><span>'+escHtml(c.title)+'</span><button class="cdel" onclick="deleteChat(\''+c.id+'\',event)">&#10005;</button></div>'}chatListEl.innerHTML=h}
 function renderMessages(){chatEl.innerHTML='';var ms=getMessages();for(var i=0;i<ms.length;i++){var m=ms[i];if(m.role==='tool')continue;if(m.role==='user')renderUserMsg(m.content,i);else if(m.role==='assistant')renderAssistantMsg(m.content,m.reasoning,i)}scrollBottom()}
-function renderUserMsg(c,idx){var d=document.createElement('div');d.className='msg user';var h='';if(Array.isArray(c)){var t='';for(var i=0;i<c.length;i++)if(c[i].type==='text')t=c[i].text;h+=escHtml(t||'请描述这张图片');for(var j=0;j<c.length;j++)if(c[j].type==='image_url')h+='<br><img class="img-preview" src="'+escHtml(c[j].image_url.url)+'">'}else h+=escHtml(c);h+='<div class="msg-act"><button class="btn-del" onclick="deleteMsg('+idx+')">&#10005; 删除</button></div>';d.innerHTML=h;chatEl.appendChild(d)}
-function renderAssistantMsg(c,r,idx){var d=document.createElement('div');d.className='msg assistant';var h='';if(r){h+='<div class="thinking-box" onclick="this.classList.toggle(\'open\')"><span class="label">💭 思考内容（点击展开）</span><div class="content">'+escHtml(r)+'</div></div>'}h+='<div class="md-body" style="margin-top:6px">'+marked.parse(c||'')+'</div>';h+='<div class="msg-act"><button class="btn-retry" onclick="retryMsg('+idx+')">↻ 重试</button><button class="btn-del" onclick="deleteMsg('+idx+')">&#10005; 删除</button></div>';d.innerHTML=h;chatEl.appendChild(d)}
+function renderUserMsg(c,idx){var d=document.createElement('div');d.className='msg user';var h='';if(Array.isArray(c)){var t='';for(var i=0;i<c.length;i++)if(c[i].type==='text')t=c[i].text;h+=escHtml(t||'请描述这张图片');for(var j=0;j<c.length;j++)if(c[j].type==='image_url')h+='<br><img class="img-preview" src="'+escHtml(c[j].image_url.url)+'">'}else h+=escHtml(c);h+='<div class="msg-act"><button class="btn-retry" onclick="retryUserMsg('+idx+')" title="重试"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button><button class="btn-del" onclick="deleteMsg('+idx+')" title="删除"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg></button></div>';d.innerHTML=h;chatEl.appendChild(d)}
+function renderAssistantMsg(c,r,idx){var d=document.createElement('div');d.className='msg assistant';var h='';if(r){h+='<div class="thinking-box" onclick="this.classList.toggle(\'open\')"><span class="label">💭 思考内容（点击展开）</span><div class="content">'+escHtml(r)+'</div></div>'}h+='<div class="md-body" style="margin-top:6px">'+marked.parse(c||'')+'</div>';h+='<div class="msg-act"><button class="btn-retry" onclick="retryMsg('+idx+')" title="重试"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg></button><button class="btn-del" onclick="deleteMsg('+idx+')" title="删除"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg></button></div>';d.innerHTML=h;chatEl.appendChild(d)}
 function deleteMsg(idx){if(isStreaming)return;var ms=getMessages();if(idx<0||idx>=ms.length)return;ms.splice(idx,1);while(idx<ms.length&&ms[idx]&&ms[idx].role==='tool')ms.splice(idx,1);save();renderMessages()}
 function retryMsg(idx){if(isStreaming)return;var ms=getMessages();if(idx<0||idx>=ms.length)return;ms.splice(idx);save();renderMessages();doStream(document.getElementById('model').value,document.getElementById('think-harder').checked);statusEl.textContent=''}
+function retryUserMsg(idx){if(isStreaming)return;var ms=getMessages();if(idx<0||idx>=ms.length)return;ms.splice(idx+1);save();renderMessages();doStream(document.getElementById('model').value,document.getElementById('think-harder').checked);statusEl.textContent=''}
 function scrollBottom(){chatEl.scrollTop=chatEl.scrollHeight}
 inputEl.addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
 function autoGrow(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,150)+'px'}
@@ -639,11 +977,7 @@ function removeImage(i){pendingImages.splice(i,1);renderPreview()}
 function send(){if(isStreaming)return;if(!currentId)newChat();var text=inputEl.value.trim();if(!text&&pendingImages.length===0)return;var uc,hi=pendingImages.length>0;if(hi){uc=[{type:'text',text:text||'请描述这张图片'}];for(var i=0;i<pendingImages.length;i++)uc.push({type:'image_url',image_url:{url:pendingImages[i]}})}else uc=text;var ms=getMessages();ms.push({role:'user',content:uc});if(ms.length===1)conversations[currentId].title=getTitle(uc);renderUserMsg(uc,ms.length-1);scrollBottom();inputEl.value='';inputEl.style.height='auto';pendingImages=[];previewEl.innerHTML='';var model=document.getElementById('model').value,th=document.getElementById('think-harder').checked;statusEl.textContent='';save();renderChatList();doStream(model,th)}
 function openSettings(){
   document.getElementById('api-key-input').value=apiKey;
-  document.querySelectorAll('#sb-nav .nav-link').forEach(function(l){l.classList.remove('active')});
-  document.querySelector('#sb-nav .nav-link[data-tab="settings"]').classList.add('active');
-  document.querySelectorAll('.tab-panel').forEach(function(p){p.classList.remove('active')});
-  document.getElementById('tab-settings').classList.add('active');
-  runEncryptedText();
+  switchTab('settings');
 }
 function saveSettings(){
   var k=document.getElementById('api-key-input').value.trim();
@@ -841,6 +1175,53 @@ dropEl.addEventListener('drop',function(e){
 function startFileRefresh(){stopFileRefresh();_fileRefreshTimer=setInterval(function(){if(currentWsId)loadFiles()},3000)}
 function stopFileRefresh(){if(_fileRefreshTimer){clearInterval(_fileRefreshTimer);_fileRefreshTimer=null}}
 
+// ── File panel resize & collapse ──
+(function(){
+  var fp=document.getElementById('file-panel');
+  var rs=document.getElementById('fp-resizer');
+  var tg=document.getElementById('fp-toggle');
+  var split=document.getElementById('terminal-split');
+  var COLLAPSE_W=60; // 拖到此宽度以下自动折叠
+  var lastW=fp.offsetWidth||200;
+
+  function collapse(){
+    fp.classList.add('collapsed');
+    rs.style.display='none';
+    tg.style.display='flex';
+    if(window.fitAddon)fitAddon.fit();
+  }
+  function expand(){
+    fp.classList.remove('collapsed');
+    fp.style.width=lastW+'px';
+    rs.style.display='';
+    tg.style.display='none';
+    if(window.fitAddon)fitAddon.fit();
+  }
+
+  tg.addEventListener('click',expand);
+
+  rs.addEventListener('mousedown',function(e){
+    e.preventDefault();
+    rs.classList.add('dragging');
+    var startX=e.clientX;
+    var startW=fp.offsetWidth;
+    function onMove(e){
+      var w=startW+(e.clientX-startX);
+      if(w<COLLAPSE_W){collapse();return}
+      lastW=Math.max(COLLAPSE_W,w);
+      fp.style.width=lastW+'px';
+    }
+    function onUp(){
+      rs.classList.remove('dragging');
+      document.removeEventListener('mousemove',onMove);
+      document.removeEventListener('mouseup',onUp);
+      if(window.fitAddon)fitAddon.fit();
+    }
+    document.addEventListener('mousemove',onMove);
+    document.addEventListener('mouseup',onUp);
+  });
+})();
+
 // ── xterm.js Terminal ──
 function connectTerm(){
   disconnectTerm();
@@ -881,6 +1262,300 @@ document.getElementById('ws-select').addEventListener('change',function(){
   else{currentWsId='';clearFiles();disconnectTerm();stopFileRefresh()}
 });
 
+// ── 账号安全：修改密码 / 用户名 ──
+function showSettingsMsg(statusId, errId, msg, isErr) {
+  var st = document.getElementById(statusId);
+  var er = document.getElementById(errId);
+  if (isErr) {
+    if (er) { er.textContent = msg; }
+    if (st) { st.textContent = ''; st.classList.remove('show'); }
+  } else {
+    if (st) { st.textContent = msg; st.classList.add('show'); setTimeout(function(){ st.classList.remove('show'); }, 2500); }
+    if (er) { er.textContent = ''; }
+  }
+}
+
+function changePassword() {
+  var oldP = document.getElementById('old-pwd').value;
+  var newP = document.getElementById('new-pwd').value;
+  if (!oldP) { showSettingsMsg('pwd-status','pwd-err','请填写当前密码',true); return; }
+  if (!newP || newP.length < 4) { showSettingsMsg('pwd-status','pwd-err','新密码至少4位',true); return; }
+  fetch('/api/me/password', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+    body: JSON.stringify({ oldPassword: oldP, newPassword: newP })
+  }).then(function(r){ return r.json(); }).then(function(d){
+    if (d.error) { showSettingsMsg('pwd-status','pwd-err', d.error, true); return; }
+    document.getElementById('old-pwd').value = '';
+    document.getElementById('new-pwd').value = '';
+    showSettingsMsg('pwd-status','pwd-err','密码已修改',false);
+  }).catch(function(){ showSettingsMsg('pwd-status','pwd-err','请求失败',true); });
+}
+
+function changeUsername() {
+  var newU = document.getElementById('new-uname').value.trim();
+  var pwd  = document.getElementById('uname-pwd').value;
+  if (!newU) { showSettingsMsg('uname-status','uname-err','请填写新用户名',true); return; }
+  if (!pwd)  { showSettingsMsg('uname-status','uname-err','请填写当前密码',true); return; }
+  fetch('/api/me/username', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+    body: JSON.stringify({ newUsername: newU, password: pwd })
+  }).then(function(r){ return r.json(); }).then(function(d){
+    if (d.error) { showSettingsMsg('uname-status','uname-err', d.error, true); return; }
+    // 更新本地 token 和用户名
+    token = d.token;
+    username = d.username;
+    localStorage.setItem('glm_token', token);
+    localStorage.setItem('glm_user', username);
+    document.getElementById('user-name').textContent = username;
+    document.getElementById('user-avatar').textContent = username[0].toUpperCase();
+    document.getElementById('new-uname').value = '';
+    document.getElementById('uname-pwd').value = '';
+    showSettingsMsg('uname-status','uname-err','用户名已修改',false);
+    // 刷新 Welcome 文字
+    runEncryptedText();
+  }).catch(function(){ showSettingsMsg('uname-status','uname-err','请求失败',true); });
+}
+
+// ── 用户管理 ──
+var _umMode = 'create'; // 'create' | 'role' | 'password'
+var _umTarget = '';     // 编辑时的目标用户名
+var _umRoleDefs = {};   // 从服务端获取的角色定义
+var _umMyLevel = 1;
+
+var ROLE_LABELS = {bluepoop:'bluepoop',laplace:'laplace',admin:'管理员',user:'用户'};
+var ROLE_LEVEL  = {bluepoop:4,laplace:3,admin:2,user:1};
+
+function umRoleBadgeClass(roleKey) {
+  return 'um-role-badge um-role-' + (roleKey || 'user');
+}
+
+function umLoadUsers() {
+  fetch('/api/users', { headers: { 'Authorization': 'Bearer ' + token } })
+    .then(function(r) { return r.json(); })
+    .then(function(d) {
+      if (d.error) return;
+      _umMyLevel = d.myLevel || userLevel;
+      _umRoleDefs = d.roleDefs || {};
+      var tbody = document.getElementById('um-tbody');
+      if (!d.users || d.users.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3" class="um-empty">暂无可管理的用户</td></tr>';
+        return;
+      }
+      var html = '';
+      d.users.forEach(function(u) {
+        var badgeCls = umRoleBadgeClass(u.role);
+        var badgeText = (ROLE_LABELS[u.role] || u.role) + (u.isSelf ? ' · 我' : '');
+        var actions = '';
+        if (!u.isSelf) {
+          // 角色下拉（直接在行内显示 select）
+          var roleOpts = '';
+          Object.keys(ROLE_LABELS).forEach(function(rk) {
+            var rlv = ROLE_LEVEL[rk] || 1;
+            if (rlv < _umMyLevel) {
+              var sel = u.role === rk ? ' selected' : '';
+              roleOpts += '<option value="'+rk+'"'+sel+'>'+ROLE_LABELS[rk]+'</option>';
+            }
+          });
+          actions +=
+            '<select class="um-inline-select" data-user="'+escHtml(u.username)+'" onchange="umChangeRole(this)">'
+            + roleOpts + '</select>';
+          actions += '<button class="um-btn" onclick="umOpenPassword(\''+escHtml(u.username)+'\')">重置密码</button>';
+          actions += '<button class="um-btn danger" onclick="umDelete(\''+escHtml(u.username)+'\')">删除</button>';
+        }
+        html += '<tr>'
+          + '<td style="font-weight:500;color:#333">'+escHtml(u.username)+'</td>'
+          + '<td><span class="'+badgeCls+'">'+escHtml(badgeText)+'</span></td>'
+          + '<td><div class="um-actions">'+actions+'</div></td>'
+          + '</tr>';
+      });
+      tbody.innerHTML = html;
+    })
+    .catch(function() {});
+}
+
+// select 内联改角色
+function umChangeRole(sel) {
+  var uname = sel.getAttribute('data-user');
+  var newRole = sel.value;
+  fetch('/api/users/' + encodeURIComponent(uname) + '/role', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+    body: JSON.stringify({ role: newRole })
+  }).then(function(r) { return r.json(); }).then(function(d) {
+    if (d.error) { alert('修改失败: ' + d.error); umLoadUsers(); return; }
+    umLoadUsers();
+  });
+}
+
+function umDelete(uname) {
+  if (!confirm('确认删除用户 ' + uname + '？该操作不可撤销。')) return;
+  fetch('/api/users/' + encodeURIComponent(uname), {
+    method: 'DELETE',
+    headers: { 'Authorization': 'Bearer ' + token }
+  }).then(function(r) { return r.json(); }).then(function(d) {
+    if (d.error) { alert('删除失败: ' + d.error); return; }
+    umLoadUsers();
+  });
+}
+
+function umOpenCreate() {
+  _umMode = 'create'; _umTarget = '';
+  document.getElementById('um-card-title').textContent = '新建用户';
+  document.getElementById('um-username-field').style.display = '';
+  document.getElementById('um-password-field').style.display = '';
+  document.getElementById('um-password-label').textContent = '密码';
+  document.getElementById('um-role-field').style.display = '';
+  document.getElementById('um-username-input').value = '';
+  document.getElementById('um-password-input').value = '';
+  document.getElementById('um-save-btn').textContent = '创建';
+  document.getElementById('um-err').textContent = '';
+  // 填充可分配角色（比自己低的）
+  var sel = document.getElementById('um-role-select');
+  sel.innerHTML = '';
+  Object.keys(ROLE_LABELS).forEach(function(rk) {
+    var rlv = ROLE_LEVEL[rk] || 1;
+    if (rlv < _umMyLevel) {
+      var opt = document.createElement('option');
+      opt.value = rk; opt.textContent = ROLE_LABELS[rk];
+      sel.appendChild(opt);
+    }
+  });
+  document.getElementById('um-overlay').classList.add('show');
+  setTimeout(function(){ document.getElementById('um-username-input').focus(); }, 100);
+}
+
+function umOpenPassword(uname) {
+  _umMode = 'password'; _umTarget = uname;
+  document.getElementById('um-card-title').textContent = '重置密码：' + uname;
+  document.getElementById('um-username-field').style.display = 'none';
+  document.getElementById('um-password-field').style.display = '';
+  document.getElementById('um-password-label').textContent = '新密码';
+  document.getElementById('um-role-field').style.display = 'none';
+  document.getElementById('um-password-input').value = '';
+  document.getElementById('um-save-btn').textContent = '保存';
+  document.getElementById('um-err').textContent = '';
+  document.getElementById('um-overlay').classList.add('show');
+  setTimeout(function(){ document.getElementById('um-password-input').focus(); }, 100);
+}
+
+function umCloseOverlay() {
+  document.getElementById('um-overlay').classList.remove('show');
+}
+
+function umSave() {
+  var err = document.getElementById('um-err');
+  err.textContent = '';
+  if (_umMode === 'create') {
+    var uname = document.getElementById('um-username-input').value.trim();
+    var pwd = document.getElementById('um-password-input').value;
+    var role = document.getElementById('um-role-select').value;
+    if (!uname) { err.textContent = '请填写用户名'; return; }
+    if (!pwd) { err.textContent = '请填写密码'; return; }
+    fetch('/api/users', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify({ username: uname, password: pwd, role: role })
+    }).then(function(r) { return r.json(); }).then(function(d) {
+      if (d.error) { err.textContent = d.error; return; }
+      umCloseOverlay(); umLoadUsers();
+    });
+  } else if (_umMode === 'password') {
+    var pwd2 = document.getElementById('um-password-input').value;
+    if (!pwd2 || pwd2.length < 4) { err.textContent = '密码至少4位'; return; }
+    fetch('/api/users/' + encodeURIComponent(_umTarget) + '/password', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify({ password: pwd2 })
+    }).then(function(r) { return r.json(); }).then(function(d) {
+      if (d.error) { err.textContent = d.error; return; }
+      umCloseOverlay();
+    });
+  }
+}
+
+// 点击遮罩关闭弹窗
+document.getElementById('um-overlay').addEventListener('click', function(e) {
+  if (e.target === this) umCloseOverlay();
+});
+
+// 弹窗内回车确认
+document.getElementById('um-overlay').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') umSave();
+});
+
+// ── More tab: 3D Marquee（完全照抄 Aceternity ThreeDMarquee 原版逻辑）──
+(function(){
+  // 31 张原版 Demo 图片，顺序与官方 Demo 完全一致
+  var IMAGES = [
+    "https://assets.aceternity.com/cloudinary_bkp/3d-card.png",
+    "https://assets.aceternity.com/animated-modal.png",
+    "https://assets.aceternity.com/animated-testimonials.webp",
+    "https://assets.aceternity.com/cloudinary_bkp/Tooltip_luwy44.png",
+    "https://assets.aceternity.com/github-globe.png",
+    "https://assets.aceternity.com/glare-card.png",
+    "https://assets.aceternity.com/layout-grid.png",
+    "https://assets.aceternity.com/flip-text.png",
+    "https://assets.aceternity.com/hero-highlight.png",
+    "https://assets.aceternity.com/carousel.webp",
+    "https://assets.aceternity.com/placeholders-and-vanish-input.png",
+    "https://assets.aceternity.com/shooting-stars-and-stars-background.png",
+    "https://assets.aceternity.com/signup-form.png",
+    "https://assets.aceternity.com/cloudinary_bkp/stars_sxle3d.png",
+    "https://assets.aceternity.com/spotlight-new.webp",
+    "https://assets.aceternity.com/cloudinary_bkp/Spotlight_ar5jpr.png",
+    "https://assets.aceternity.com/cloudinary_bkp/Parallax_Scroll_pzlatw_anfkh7.png",
+    "https://assets.aceternity.com/tabs.png",
+    "https://assets.aceternity.com/cloudinary_bkp/Tracing_Beam_npujte.png",
+    "https://assets.aceternity.com/cloudinary_bkp/typewriter-effect.png",
+    "https://assets.aceternity.com/glowing-effect.webp",
+    "https://assets.aceternity.com/hover-border-gradient.png",
+    "https://assets.aceternity.com/cloudinary_bkp/Infinite_Moving_Cards_evhzur.png",
+    "https://assets.aceternity.com/cloudinary_bkp/Lamp_hlq3ln.png",
+    "https://assets.aceternity.com/macbook-scroll.png",
+    "https://assets.aceternity.com/cloudinary_bkp/Meteors_fye3ys.png",
+    "https://assets.aceternity.com/cloudinary_bkp/Moving_Border_yn78lv.png",
+    "https://assets.aceternity.com/multi-step-loader.png",
+    "https://assets.aceternity.com/vortex.png",
+    "https://assets.aceternity.com/wobble-card.png",
+    "https://assets.aceternity.com/world-map.webp",
+  ];
+
+  // 原版分列：Math.ceil(31/4)=8，每列连续切片
+  // col1: [0-7], col2: [8-15], col3: [16-23], col4: [24-30]
+  function chunkInto4(arr) {
+    var size = Math.ceil(arr.length / 4);
+    return [0,1,2,3].map(function(i){
+      return arr.slice(i * size, i * size + size);
+    });
+  }
+
+  function initMarquee() {
+    var colEls = [
+      document.getElementById('col1'),
+      document.getElementById('col2'),
+      document.getElementById('col3'),
+      document.getElementById('col4'),
+    ];
+    colEls.forEach(function(c){ c.innerHTML = ''; });
+
+    var chunks = chunkInto4(IMAGES);
+    colEls.forEach(function(colEl, ci){
+      chunks[ci].forEach(function(src){
+        var img = document.createElement('img');
+        img.src = src;
+        img.alt = '';
+        img.className = 'mq-img';
+        img.loading = 'lazy';
+        colEl.appendChild(img);
+      });
+    });
+  }
+
+  initMarquee();
+  window._reinitMarquee = initMarquee;
+})();
 // Init workspace list
 loadWsList();
 </script>
