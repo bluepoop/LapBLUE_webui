@@ -389,6 +389,23 @@ body{background-image:
   transition:transform .3s ease;
 }
 .mq-img:hover{transform:translateY(-10px)}
+/* 特殊功能卡片（与图片尺寸完全一致） */
+.mq-card{
+  width:100%;aspect-ratio:970/700;border-radius:8px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+  cursor:pointer;text-decoration:none;
+  background:linear-gradient(135deg,#06102e 0%,#0d1e52 55%,#0a265f 100%);
+  box-shadow:0 0 0 1px rgba(255,255,255,0.08);
+  transition:transform .3s ease;position:relative;overflow:hidden;
+}
+.mq-card::before{
+  content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 70% 30%,rgba(99,130,255,0.18) 0%,transparent 65%);
+}
+.mq-card:hover{transform:translateY(-10px)}
+.mq-card-icon{font-size:2.2rem;line-height:1;position:relative;}
+.mq-card-title{color:#fff;font-size:1.05rem;font-weight:800;letter-spacing:-.02em;position:relative;}
+.mq-card-desc{color:rgba(255,255,255,.38);font-size:.68rem;position:relative;}
 
 #mobile-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:40}
 #mobile-overlay.show{display:block}
@@ -1509,8 +1526,8 @@ document.getElementById('um-overlay').addEventListener('keydown', function(e) {
 
 // ── More tab: 3D Marquee（完全照抄 Aceternity ThreeDMarquee 原版逻辑）──
 (function(){
-  // 31 张原版 Demo 图片，顺序与官方 Demo 完全一致
-  var IMAGES = [
+  // 30 张原版 Demo 图片 + 特殊功能卡片（对象格式）
+  var ITEMS = [
     "https://assets.aceternity.com/cloudinary_bkp/3d-card.png",
     "https://assets.aceternity.com/animated-modal.png",
     "https://assets.aceternity.com/animated-testimonials.webp",
@@ -1521,6 +1538,8 @@ document.getElementById('um-overlay').addEventListener('keydown', function(e) {
     "https://assets.aceternity.com/flip-text.png",
     "https://assets.aceternity.com/hero-highlight.png",
     "https://assets.aceternity.com/carousel.webp",
+    // VPS 专属卡片：仅 bluepoop(level≥4) 可见
+    { type:'card', href:'/vps', icon:'🌐', title:'LapVPS', desc:'Connect the World', minLevel:4 },
     "https://assets.aceternity.com/placeholders-and-vanish-input.png",
     "https://assets.aceternity.com/shooting-stars-and-stars-background.png",
     "https://assets.aceternity.com/signup-form.png",
@@ -1543,8 +1562,7 @@ document.getElementById('um-overlay').addEventListener('keydown', function(e) {
     "https://assets.aceternity.com/wobble-card.png",
   ];
 
-  // 原版分列：Math.ceil(31/4)=8，每列连续切片
-  // col1: [0-7], col2: [8-15], col3: [16-23], col4: [24-30]
+  // 原版分列：Math.ceil(n/4)，每列连续切片
   function chunkInto4(arr) {
     var size = Math.ceil(arr.length / 4);
     return [0,1,2,3].map(function(i){
@@ -1561,15 +1579,33 @@ document.getElementById('um-overlay').addEventListener('keydown', function(e) {
     ];
     colEls.forEach(function(c){ c.innerHTML = ''; });
 
-    var chunks = chunkInto4(IMAGES);
+    // 按当前用户权限过滤
+    var items = ITEMS.filter(function(item){
+      if (typeof item === 'string') return true;
+      return (typeof userLevel !== 'undefined' ? userLevel : 1) >= (item.minLevel || 1);
+    });
+
+    var chunks = chunkInto4(items);
     colEls.forEach(function(colEl, ci){
-      chunks[ci].forEach(function(src){
-        var img = document.createElement('img');
-        img.src = src;
-        img.alt = '';
-        img.className = 'mq-img';
-        img.loading = 'lazy';
-        colEl.appendChild(img);
+      chunks[ci].forEach(function(item){
+        if (typeof item === 'string') {
+          var img = document.createElement('img');
+          img.src = item;
+          img.alt = '';
+          img.className = 'mq-img';
+          img.loading = 'lazy';
+          colEl.appendChild(img);
+        } else {
+          // 特殊功能卡片
+          var a = document.createElement('a');
+          a.href = item.href || '#';
+          a.className = 'mq-card';
+          a.innerHTML =
+            '<span class="mq-card-icon">' + item.icon + '</span>' +
+            '<span class="mq-card-title">' + item.title + '</span>' +
+            '<span class="mq-card-desc">' + item.desc + '</span>';
+          colEl.appendChild(a);
+        }
       });
     });
   }
