@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>LapVPS</title>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;width:100%;background:#030712;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;overflow:hidden}
+
+    #page{
+      position:relative;width:100%;height:100%;
+      display:flex;flex-direction:column;align-items:center;
+      overflow:hidden;
+    }
+
+    /* back button */
+    #back-btn{
+      position:absolute;top:18px;left:20px;z-index:30;
+      background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);
+      color:rgba(255,255,255,0.7);font-size:.82rem;padding:6px 14px;border-radius:8px;
+      cursor:pointer;text-decoration:none;
+      transition:background .2s,color .2s;
+    }
+    #back-btn:hover{background:rgba(255,255,255,0.14);color:#fff}
+
+    /* hero content */
+    #hero{
+      position:relative;z-index:20;
+      margin-top:72px;
+      display:flex;flex-direction:column;align-items:center;gap:14px;
+      padding:0 24px;text-align:center;
+      animation:fadeUp .9s ease forwards;
+    }
+    @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+    #hero h1{
+      font-size:clamp(1.8rem,5vw,3rem);font-weight:800;
+      letter-spacing:-.04em;line-height:1.15;
+      background:linear-gradient(135deg,#fff 40%,rgba(255,255,255,.55));
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+    }
+    #hero p{
+      font-size:clamp(.85rem,2vw,1rem);
+      color:rgba(255,255,255,0.45);max-width:380px;line-height:1.6;
+    }
+
+    /* buttons */
+    #btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:4px;}
+    .vps-btn{
+      display:inline-flex;align-items:center;gap:7px;
+      padding:11px 22px;border-radius:10px;font-size:.88rem;font-weight:600;
+      cursor:pointer;text-decoration:none;
+      transition:transform .2s,box-shadow .2s,opacity .2s;
+      border:none;
+    }
+    .vps-btn:hover{transform:translateY(-2px);}
+    .vps-btn.primary{
+      background:linear-gradient(135deg,#3b82f6,#6366f1);
+      color:#fff;box-shadow:0 4px 20px rgba(99,102,241,.4);
+    }
+    .vps-btn.primary:hover{box-shadow:0 8px 28px rgba(99,102,241,.55);}
+    .vps-btn.outline{
+      background:rgba(255,255,255,0.06);
+      border:1px solid rgba(255,255,255,0.18);
+      color:rgba(255,255,255,.85);
+    }
+    .vps-btn.outline:hover{background:rgba(255,255,255,0.1);}
+
+    /* globe wrapper */
+    #globe-wrap{
+      position:absolute;
+      bottom:-80px;
+      left:50%;transform:translateX(-50%);
+      width:min(700px,100vw);
+      height:min(700px,100vw);
+      z-index:10;
+    }
+    #globe-canvas{width:100%;height:100%;display:block;}
+
+    /* bottom gradient */
+    #bottom-fade{
+      position:absolute;bottom:0;left:0;right:0;
+      height:180px;z-index:15;
+      background:linear-gradient(to bottom,transparent,#030712);
+      pointer-events:none;
+    }
+
+    /* auth error */
+    #auth-err{
+      display:none;position:fixed;inset:0;z-index:100;
+      background:#030712;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+    }
+    #auth-err p{color:rgba(255,255,255,.5);font-size:.9rem;}
+    #auth-err a{color:#6366f1;text-decoration:none;font-size:.85rem;}
+  </style>
+</head>
+<body>
+<div id="auth-err">
+  <p>无访问权限或未登录</p>
+  <a href="/chat">返回主界面</a>
+</div>
+
+<div id="page" style="opacity:0;transition:opacity .5s">
+  <a href="/chat" id="back-btn">← 返回</a>
+
+  <div id="hero">
+    <h1>LapVPS</h1>
+    <p>Connect the World · 全球节点，极速互联</p>
+    <div id="btns">
+      <a class="vps-btn primary"
+         href="https://66.154.114.179:11451/n7JEWFrvwxhf4NcZps/"
+         target="_blank" rel="noopener">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        打开控制面板
+      </a>
+      <a class="vps-btn outline"
+         href="https://dash.cloudflare.com/8741ff09593bf95a97021b34c04588cd/20060817.xyz"
+         target="_blank" rel="noopener">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 0 1 0 9Z"/></svg>
+        前往 Cloudflare
+      </a>
+    </div>
+  </div>
+
+  <div id="globe-wrap">
+    <canvas id="globe-canvas"></canvas>
+  </div>
+  <div id="bottom-fade"></div>
+</div>
+
+<script>
+// ── Auth check ──
+(function(){
+  var token = localStorage.getItem('lapblue_token');
+  if (!token) { showErr(); return; }
+  fetch('/api/me', { headers: { 'Authorization': 'Bearer ' + token } })
+    .then(function(r){ return r.json(); })
+    .then(function(d){
+      if (!d.level || d.level < 4) { showErr(); return; }
+      document.getElementById('page').style.opacity = '1';
+      initGlobe();
+    })
+    .catch(showErr);
+
+  function showErr(){
+    document.getElementById('auth-err').style.display = 'flex';
+  }
+})();
+
+// ── Cobe Globe ──
+function initGlobe(){
+  var script = document.createElement('script');
+  script.src = 'https://cdn.jsdelivr.net/npm/cobe@0.6.3/build/index.js';
+  script.onload = function(){ startGlobe(); };
+  document.head.appendChild(script);
+}
+
+function startGlobe(){
+  var canvas = document.getElementById('globe-canvas');
+  var wrap   = document.getElementById('globe-wrap');
+  var size   = wrap.offsetWidth;
+  canvas.width  = size * devicePixelRatio;
+  canvas.height = size * devicePixelRatio;
+
+  var phi = 5.8; // start near Hong Kong
+  var markers = [
+    { location: [22.3193,  114.1694], size: 0.06 }, // Hong Kong
+    { location: [35.6762,  139.6503], size: 0.04 }, // Tokyo
+    { location: [37.5665,  126.9780], size: 0.03 }, // Seoul
+    { location: [1.3521,   103.8198], size: 0.04 }, // Singapore
+    { location: [40.7128,  -74.0060], size: 0.04 }, // New York
+    { location: [51.5072,   -0.1276], size: 0.04 }, // London
+    { location: [48.8566,   2.3522 ], size: 0.03 }, // Paris
+    { location: [52.5200,   13.4050], size: 0.03 }, // Berlin
+    { location: [34.0522, -118.2437], size: 0.03 }, // LA
+    { location: [-33.8688, 151.2093], size: 0.03 }, // Sydney
+    { location: [31.2304,  121.4737], size: 0.04 }, // Shanghai
+    { location: [39.9042,  116.4074], size: 0.04 }, // Beijing
+  ];
+
+  var globe = createGlobe(canvas, {
+    devicePixelRatio: devicePixelRatio,
+    width:  size * devicePixelRatio,
+    height: size * devicePixelRatio,
+    phi: phi,
+    theta: 0.25,
+    dark: 1,
+    diffuse: 1.4,
+    mapSamples: 20000,
+    mapBrightness: 7,
+    baseColor:   [0.05, 0.15, 0.42],
+    markerColor: [0.35, 0.7,  1.0 ],
+    glowColor:   [0.25, 0.45, 1.0 ],
+    markers: markers,
+    onRender: function(state){
+      state.phi = phi;
+      phi += 0.003;
+    }
+  });
+
+  // cleanup on page hide
+  document.addEventListener('visibilitychange', function(){
+    if (document.hidden && globe) globe.destroy();
+  });
+}
+</script>
+</body>
+</html>

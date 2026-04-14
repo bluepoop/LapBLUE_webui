@@ -105,6 +105,9 @@ app.get('/', (req, res) => {
 app.get('/chat', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'main.html'));
 });
+app.get('/vps', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'vps.html'));
+});
 
 app.use(express.static(path.join(__dirname, 'public'), { index: false }));
 
