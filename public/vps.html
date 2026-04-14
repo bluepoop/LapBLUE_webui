@@ -17,12 +17,12 @@
 
   <style>
     *{box-sizing:border-box;margin:0;padding:0}
-    html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#fff;color:#000}
+    html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#f0f0f0;color:#000}
 
     /* ── auth error ── */
     #auth-err{
       display:none;position:fixed;inset:0;z-index:200;
-      background:#fff;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+      background:#f0f0f0;flex-direction:column;align-items:center;justify-content:center;gap:12px;
     }
     #auth-err p{color:#666;font-size:.9rem}
     #auth-err a{color:#6366f1;text-decoration:none;font-size:.85rem}
@@ -34,7 +34,7 @@
       display:flex;flex-direction:column; /* column so buttons go below */
       align-items:center;justify-content:center;
       min-height:100vh;
-      background:#fff;
+      background:#f0f0f0;
       position:relative;width:100%;
     }
 
@@ -46,7 +46,7 @@
       width:100%;
       position:relative;
       overflow:hidden;
-      height:40rem;
+      height:120rem;   /* 3× original 40rem */
       padding:0 1rem;
     }
 
@@ -86,7 +86,7 @@
       position:absolute;
       width:100%;bottom:0;left:0;right:0;
       height:10rem;
-      background:linear-gradient(to bottom,transparent,#ffffff);
+      background:linear-gradient(to bottom,transparent,#f0f0f0);
       pointer-events:none;user-select:none;
       z-index:40;
     }
@@ -96,8 +96,8 @@
     #globe-wrap{
       position:absolute;
       width:100%;
-      bottom:-5rem;   /* -bottom-20 */
-      height:18rem;   /* h-72 */
+      bottom:-15rem;   /* 3× -bottom-20 */
+      height:54rem;    /* 3× h-72 */
       z-index:10;
     }
     @media(min-width:768px){
@@ -122,15 +122,16 @@
     }
     .vps-btn:hover{transform:translateY(-2px)}
     .vps-btn.primary{
-      background:linear-gradient(135deg,#3b82f6,#6366f1);
-      color:#fff;box-shadow:0 4px 20px rgba(99,102,241,.35);
+      background:#ffffff;
+      color:#111;border:1px solid #d1d5db;
+      box-shadow:0 2px 8px rgba(0,0,0,.08);
     }
-    .vps-btn.primary:hover{box-shadow:0 8px 28px rgba(99,102,241,.5)}
+    .vps-btn.primary:hover{box-shadow:0 6px 18px rgba(0,0,0,.14);background:#f9fafb}
     .vps-btn.outline{
-      background:#fff;border:1px solid #e5e7eb;color:#374151;
-      box-shadow:0 1px 4px rgba(0,0,0,.06);
+      background:#F6821F;border:1px solid #E5741A;color:#fff;
+      box-shadow:0 4px 16px rgba(246,130,31,.35);
     }
-    .vps-btn.outline:hover{background:#f9fafb}
+    .vps-btn.outline:hover{background:#E5741A;box-shadow:0 8px 24px rgba(246,130,31,.5)}
   </style>
 </head>
 <body>
