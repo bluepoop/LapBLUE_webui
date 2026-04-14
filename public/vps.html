@@ -1,208 +1,426 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>LapVPS</title>
+
+  <!-- importmap: three + three-globe via esm.sh -->
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://esm.sh/three@0.160.0",
+      "three/addons/controls/OrbitControls.js": "https://esm.sh/three@0.160.0/examples/jsm/controls/OrbitControls.js"
+    }
+  }
+  </script>
+
   <style>
     *{box-sizing:border-box;margin:0;padding:0}
-    html,body{height:100%;width:100%;background:#030712;color:#fff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;overflow:hidden}
+    html,body{height:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#fff;color:#000}
 
-    #page{
-      position:relative;width:100%;height:100%;
-      display:flex;flex-direction:column;align-items:center;
+    /* ── auth error ── */
+    #auth-err{
+      display:none;position:fixed;inset:0;z-index:200;
+      background:#fff;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+    }
+    #auth-err p{color:#666;font-size:.9rem}
+    #auth-err a{color:#6366f1;text-decoration:none;font-size:.85rem}
+
+    /* ── outer wrapper (GlobeDemo root div) ──
+       flex flex-row items-center justify-center py-20 h-screen md:h-auto bg-white relative w-full */
+    #globe-page{
+      opacity:0;transition:opacity .5s;
+      display:flex;flex-direction:column; /* column so buttons go below */
+      align-items:center;justify-content:center;
+      min-height:100vh;
+      background:#fff;
+      position:relative;width:100%;
+    }
+
+    /* ── inner container ──
+       max-w-7xl mx-auto w-full relative overflow-hidden h-full md:h-[40rem] px-4 */
+    #globe-container{
+      max-width:80rem;
+      margin:0 auto;
+      width:100%;
+      position:relative;
       overflow:hidden;
+      height:40rem;
+      padding:0 1rem;
     }
 
-    /* back button */
-    #back-btn{
-      position:absolute;top:18px;left:20px;z-index:30;
-      background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.12);
-      color:rgba(255,255,255,0.7);font-size:.82rem;padding:6px 14px;border-radius:8px;
-      cursor:pointer;text-decoration:none;
-      transition:background .2s,color .2s;
-    }
-    #back-btn:hover{background:rgba(255,255,255,0.14);color:#fff}
-
-    /* hero content */
-    #hero{
+    /* ── motion.div: title + description ──
+       initial opacity:0 y:20  →  animate opacity:1 y:0  duration:1s */
+    #globe-text{
       position:relative;z-index:20;
-      margin-top:72px;
-      display:flex;flex-direction:column;align-items:center;gap:14px;
-      padding:0 24px;text-align:center;
-      animation:fadeUp .9s ease forwards;
+      animation:textFadeUp 1s ease forwards;
     }
-    @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
-
-    #hero h1{
-      font-size:clamp(1.8rem,5vw,3rem);font-weight:800;
-      letter-spacing:-.04em;line-height:1.15;
-      background:linear-gradient(135deg,#fff 40%,rgba(255,255,255,.55));
-      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
-    }
-    #hero p{
-      font-size:clamp(.85rem,2vw,1rem);
-      color:rgba(255,255,255,0.45);max-width:380px;line-height:1.6;
+    @keyframes textFadeUp{
+      from{opacity:0;transform:translateY(20px)}
+      to  {opacity:1;transform:translateY(0)}
     }
 
-    /* buttons */
-    #btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-top:4px;}
-    .vps-btn{
-      display:inline-flex;align-items:center;gap:7px;
-      padding:11px 22px;border-radius:10px;font-size:.88rem;font-weight:600;
-      cursor:pointer;text-decoration:none;
-      transition:transform .2s,box-shadow .2s,opacity .2s;
-      border:none;
+    /* h2: text-center text-xl md:text-4xl font-bold text-black */
+    #globe-text h2{
+      text-align:center;
+      font-size:clamp(1.25rem,4vw,2.25rem); /* xl → 4xl */
+      font-weight:700;
+      color:#000;
     }
-    .vps-btn:hover{transform:translateY(-2px);}
-    .vps-btn.primary{
-      background:linear-gradient(135deg,#3b82f6,#6366f1);
-      color:#fff;box-shadow:0 4px 20px rgba(99,102,241,.4);
-    }
-    .vps-btn.primary:hover{box-shadow:0 8px 28px rgba(99,102,241,.55);}
-    .vps-btn.outline{
-      background:rgba(255,255,255,0.06);
-      border:1px solid rgba(255,255,255,0.18);
-      color:rgba(255,255,255,.85);
-    }
-    .vps-btn.outline:hover{background:rgba(255,255,255,0.1);}
 
-    /* globe wrapper */
+    /* p: text-center text-base md:text-lg font-normal text-neutral-700 max-w-md mt-2 mx-auto */
+    #globe-text p{
+      text-align:center;
+      font-size:clamp(1rem,2vw,1.125rem);
+      font-weight:400;
+      color:#404040; /* neutral-700 */
+      max-width:28rem;
+      margin:.5rem auto 0;
+    }
+
+    /* ── bottom gradient ──
+       absolute w-full bottom-0 inset-x-0 h-40 bg-gradient-to-b
+       pointer-events-none select-none from-transparent to-white z-40 */
+    #globe-bottom-fade{
+      position:absolute;
+      width:100%;bottom:0;left:0;right:0;
+      height:10rem;
+      background:linear-gradient(to bottom,transparent,#ffffff);
+      pointer-events:none;user-select:none;
+      z-index:40;
+    }
+
+    /* ── globe canvas wrapper ──
+       absolute w-full -bottom-20 h-72 md:h-full z-10 */
     #globe-wrap{
       position:absolute;
-      bottom:-80px;
-      left:50%;transform:translateX(-50%);
-      width:min(700px,100vw);
-      height:min(700px,100vw);
+      width:100%;
+      bottom:-5rem;   /* -bottom-20 */
+      height:18rem;   /* h-72 */
       z-index:10;
     }
-    #globe-canvas{width:100%;height:100%;display:block;}
-
-    /* bottom gradient */
-    #bottom-fade{
-      position:absolute;bottom:0;left:0;right:0;
-      height:180px;z-index:15;
-      background:linear-gradient(to bottom,transparent,#030712);
-      pointer-events:none;
+    @media(min-width:768px){
+      #globe-wrap{height:100%} /* md:h-full */
+    }
+    #globe-canvas{
+      width:100%;height:100%;display:block;
     }
 
-    /* auth error */
-    #auth-err{
-      display:none;position:fixed;inset:0;z-index:100;
-      background:#030712;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+    /* ── buttons (below the GlobeDemo block) ── */
+    #action-btns{
+      position:relative;z-index:50;
+      display:flex;gap:12px;flex-wrap:wrap;justify-content:center;
+      padding:24px 16px 40px;
     }
-    #auth-err p{color:rgba(255,255,255,.5);font-size:.9rem;}
-    #auth-err a{color:#6366f1;text-decoration:none;font-size:.85rem;}
+    .vps-btn{
+      display:inline-flex;align-items:center;gap:8px;
+      padding:11px 22px;border-radius:10px;
+      font-size:.88rem;font-weight:600;
+      cursor:pointer;text-decoration:none;
+      border:none;transition:transform .2s,box-shadow .2s;
+    }
+    .vps-btn:hover{transform:translateY(-2px)}
+    .vps-btn.primary{
+      background:linear-gradient(135deg,#3b82f6,#6366f1);
+      color:#fff;box-shadow:0 4px 20px rgba(99,102,241,.35);
+    }
+    .vps-btn.primary:hover{box-shadow:0 8px 28px rgba(99,102,241,.5)}
+    .vps-btn.outline{
+      background:#fff;border:1px solid #e5e7eb;color:#374151;
+      box-shadow:0 1px 4px rgba(0,0,0,.06);
+    }
+    .vps-btn.outline:hover{background:#f9fafb}
   </style>
 </head>
 <body>
+
+<!-- Auth error -->
 <div id="auth-err">
   <p>无访问权限或未登录</p>
   <a href="/chat">返回主界面</a>
 </div>
 
-<div id="page" style="opacity:0;transition:opacity .5s">
-  <a href="/chat" id="back-btn">← 返回</a>
+<!-- GlobeDemo page -->
+<div id="globe-page">
 
-  <div id="hero">
-    <h1>LapVPS</h1>
-    <p>Connect the World · 全球节点，极速互联</p>
-    <div id="btns">
-      <a class="vps-btn primary"
-         href="https://66.154.114.179:11451/n7JEWFrvwxhf4NcZps/"
-         target="_blank" rel="noopener">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-        打开控制面板
-      </a>
-      <a class="vps-btn outline"
-         href="https://dash.cloudflare.com/8741ff09593bf95a97021b34c04588cd/20060817.xyz"
-         target="_blank" rel="noopener">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 0 1 0 9Z"/></svg>
-        前往 Cloudflare
-      </a>
+  <!-- GlobeDemo root div (translated from JSX) -->
+  <div id="globe-container">
+
+    <!-- motion.div: title + description -->
+    <div id="globe-text">
+      <h2>We sell soap worldwide</h2>
+      <p>This globe is interactive and customizable. Have fun with it, and
+        don&apos;t forget to share it. :)</p>
     </div>
+
+    <!-- bottom gradient fade -->
+    <div id="globe-bottom-fade"></div>
+
+    <!-- globe canvas wrapper -->
+    <div id="globe-wrap">
+      <canvas id="globe-canvas"></canvas>
+    </div>
+
+  </div><!-- /globe-container -->
+
+  <!-- buttons below the whole component -->
+  <div id="action-btns">
+    <a class="vps-btn primary"
+       href="https://66.154.114.179:11451/n7JEWFrvwxhf4NcZps/"
+       target="_blank" rel="noopener">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="2.2"
+           stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="3" width="20" height="14" rx="2"/>
+        <path d="M8 21h8M12 17v4"/>
+      </svg>
+      打开控制面板
+    </a>
+    <a class="vps-btn outline"
+       href="https://dash.cloudflare.com/8741ff09593bf95a97021b34c04588cd/20060817.xyz"
+       target="_blank" rel="noopener">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="2.2"
+           stroke-linecap="round" stroke-linejoin="round">
+        <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 0 1 0 9Z"/>
+      </svg>
+      前往 Cloudflare
+    </a>
   </div>
 
-  <div id="globe-wrap">
-    <canvas id="globe-canvas"></canvas>
-  </div>
-  <div id="bottom-fade"></div>
-</div>
+</div><!-- /globe-page -->
 
-<script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
 // ── Auth check ──
-(function(){
-  var token = localStorage.getItem('glm_token');
-  if (!token) { showErr(); return; }
-  fetch('/api/me', { headers: { 'Authorization': 'Bearer ' + token } })
-    .then(function(r){ return r.json(); })
-    .then(function(d){
-      if (!d.level || d.level < 4) { showErr(); return; }
-      document.getElementById('page').style.opacity = '1';
-      initGlobe();
-    })
-    .catch(showErr);
-
-  function showErr(){
-    document.getElementById('auth-err').style.display = 'flex';
-  }
-})();
-
-// ── Cobe Globe ──
-function initGlobe(){
-  var script = document.createElement('script');
-  script.src = 'https://cdn.jsdelivr.net/npm/cobe@0.6.3/build/index.js';
-  script.onload = function(){ startGlobe(); };
-  document.head.appendChild(script);
+const token = localStorage.getItem('glm_token');
+if (!token) {
+  showErr();
+} else {
+  try {
+    const r = await fetch('/api/me', { headers: { Authorization: 'Bearer ' + token } });
+    const d = await r.json();
+    if (!d.level || d.level < 4) { showErr(); }
+    else {
+      document.getElementById('globe-page').style.opacity = '1';
+      await initGlobe();
+    }
+  } catch(e) { showErr(); }
 }
 
-function startGlobe(){
-  var canvas = document.getElementById('globe-canvas');
-  var wrap   = document.getElementById('globe-wrap');
-  var size   = wrap.offsetWidth;
-  canvas.width  = size * devicePixelRatio;
-  canvas.height = size * devicePixelRatio;
+function showErr() {
+  document.getElementById('auth-err').style.display = 'flex';
+}
 
-  var phi = 5.8; // start near Hong Kong
-  var markers = [
-    { location: [22.3193,  114.1694], size: 0.06 }, // Hong Kong
-    { location: [35.6762,  139.6503], size: 0.04 }, // Tokyo
-    { location: [37.5665,  126.9780], size: 0.03 }, // Seoul
-    { location: [1.3521,   103.8198], size: 0.04 }, // Singapore
-    { location: [40.7128,  -74.0060], size: 0.04 }, // New York
-    { location: [51.5072,   -0.1276], size: 0.04 }, // London
-    { location: [48.8566,   2.3522 ], size: 0.03 }, // Paris
-    { location: [52.5200,   13.4050], size: 0.03 }, // Berlin
-    { location: [34.0522, -118.2437], size: 0.03 }, // LA
-    { location: [-33.8688, 151.2093], size: 0.03 }, // Sydney
-    { location: [31.2304,  121.4737], size: 0.04 }, // Shanghai
-    { location: [39.9042,  116.4074], size: 0.04 }, // Beijing
+// ─────────────────────────────────────────
+// Globe initialization
+// ─────────────────────────────────────────
+async function initGlobe() {
+  // Load ThreeGlobe (UMD-compatible via esm.sh, uses same three instance via importmap)
+  const { default: ThreeGlobe } = await import('https://esm.sh/three-globe@2.32.0?deps=three@0.160.0');
+
+  // Exact config from GlobeDemo
+  const globeConfig = {
+    pointSize: 4,
+    globeColor: '#062056',
+    showAtmosphere: true,
+    atmosphereColor: '#FFFFFF',
+    atmosphereAltitude: 0.1,
+    emissive: '#062056',
+    emissiveIntensity: 0.1,
+    shininess: 0.9,
+    polygonColor: 'rgba(255,255,255,0.7)',
+    ambientLight: '#38bdf8',
+    directionalLeftLight: '#ffffff',
+    directionalTopLight: '#ffffff',
+    pointLight: '#ffffff',
+    arcTime: 1000,
+    arcLength: 0.9,
+    rings: 1,
+    maxRings: 3,
+    initialPosition: { lat: 22.3193, lng: 114.1694 },
+    autoRotate: true,
+    autoRotateSpeed: 0.5,
+  };
+
+  const colors = ['#06b6d4', '#3b82f6', '#6366f1'];
+  const sampleArcs = [
+    { order:1,  startLat:-19.885592, startLng:-43.951191, endLat:-22.9068,    endLng:-43.1729,    arcAlt:0.1, color:colors[Math.floor(Math.random()*(colors.length-1))] },
+    { order:1,  startLat:28.6139,    startLng:77.209,     endLat:3.139,       endLng:101.6869,    arcAlt:0.2, color:colors[Math.floor(Math.random()*(colors.length-1))] },
+    { order:1,  startLat:-19.885592, startLng:-43.951191, endLat:-1.303396,   endLng:36.852443,   arcAlt:0.5, color:colors[Math.floor(Math.random()*(colors.length-1))] },
+    { order:2,  startLat:1.3521,     startLng:103.8198,   endLat:35.6762,     endLng:139.6503,    arcAlt:0.2, color:colors[Math.floor(Math.random()*(colors.length-1))] },
+    { order:2,  startLat:51.5072,    startLng:-0.1276,    endLat:3.139,       endLng:101.6869,    arcAlt:0.3, color:colors[Math.floor(Math.random()*(colors.length-1))] },
+    { order:2,  startLat:-15.785493, startLng:-47.909029, endLat:36.162809,   endLng:-115.119411, arcAlt:0.3, color:colors[Math.floor(Math.random()*(colors.length-1))] },
+    { order:3,  startLat:-33.8688,   startLng:151.2093,   endLat:22.3193,     endLng:114.1694,    arcAlt:0.3, color:colors[Math.floor(Math.random()*(colors.length-1))] },
+    { order:3,  startLat:21.3099,    startLng:-157.8581,  endLat:40.7128,     endLng:-74.006,     arcAlt:0.3, color:colors[Math.floor(Math.random()*(colors.length-1))] },
+    { order:3,  startLat:-6.2088,    startLng:106.8456,   endLat:51.5072,     endLng:-0.1276,     arcAlt:0.3, color:colors[Math.floor(Math.random()*(colors.length-1))] },
+    { order:4,  startLat:11.986597,  startLng:8.571831,   endLat:-15.595412,  endLng:-56.05918,   arcAlt:0.5, color:colors[Math.floor(Math.random()*(colors.length-1))] },
+    { order:4,  startLat:-34.6037,   startLng:-58.3816,   endLat:22.3193,     endLng:114.1694,    arcAlt:0.7, color:colors[Math.floor(Math.random()*(colors.length-1))] },
+    { order:4,  startLat:51.5072,    startLng:-0.1276,    endLat:48.8566,     endLng:-2.3522,     arcAlt:0.1, color:colors[Math.floor(Math.random()*(colors.length-1))] },
+    { order:5,  startLat:14.5995,    startLng:120.9842,   endLat:51.5072,     endLng:-0.1276,     arcAlt:0.3, color:colors[Math.floor(Math.random()*(colors.length-1))] },
+    { order:5,  startLat:1.3521,     startLng:103.8198,   endLat:-33.8688,    endLng:151.2093,    arcAlt:0.2, color:colors[Math.floor(Math.random()*(colors.length-1))] },
+    { order:5,  startLat:34.0522,    startLng:-118.2437,  endLat:48.8566,     endLng:-2.3522,     arcAlt:0.2, color:colors[Math.floor(Math.random()*(colors.length-1))] },
+    { order:6,  startLat:-15.432563, startLng:28.315853,  endLat:1.094136,    endLng:-63.34546,   arcAlt:0.7, color:colors[Math.floor(Math.random()*(colors.length-1))] },
+    { order:6,  startLat:37.5665,    startLng:126.978,    endLat:35.6762,     endLng:139.6503,    arcAlt:0.1, color:colors[Math.floor(Math.random()*(colors.length-1))] },
+    { order:6,  startLat:22.3193,    startLng:114.1694,   endLat:51.5072,     endLng:-0.1276,     arcAlt:0.3, color:colors[Math.floor(Math.random()*(colors.length-1))] },
+    { order:7,  startLat:-19.885592, startLng:-43.951191, endLat:-15.595412,  endLng:-56.05918,   arcAlt:0.1, color:colors[Math.floor(Math.random()*(colors.length-1))] },
+    { order:7,  startLat:48.8566,    startLng:-2.3522,    endLat:52.52,       endLng:13.405,      arcAlt:0.1, color:colors[Math.floor(Math.random()*(colors.length-1))] },
+    { order:7,  startLat:52.52,      startLng:13.405,     endLat:34.0522,     endLng:-118.2437,   arcAlt:0.2, color:colors[Math.floor(Math.random()*(colors.length-1))] },
+    { order:8,  startLat:-8.833221,  startLng:13.264837,  endLat:-33.936138,  endLng:18.436529,   arcAlt:0.2, color:colors[Math.floor(Math.random()*(colors.length-1))] },
+    { order:8,  startLat:49.2827,    startLng:-123.1207,  endLat:52.3676,     endLng:4.9041,      arcAlt:0.2, color:colors[Math.floor(Math.random()*(colors.length-1))] },
+    { order:8,  startLat:1.3521,     startLng:103.8198,   endLat:40.7128,     endLng:-74.006,     arcAlt:0.5, color:colors[Math.floor(Math.random()*(colors.length-1))] },
+    { order:9,  startLat:51.5072,    startLng:-0.1276,    endLat:34.0522,     endLng:-118.2437,   arcAlt:0.2, color:colors[Math.floor(Math.random()*(colors.length-1))] },
+    { order:9,  startLat:22.3193,    startLng:114.1694,   endLat:-22.9068,    endLng:-43.1729,    arcAlt:0.7, color:colors[Math.floor(Math.random()*(colors.length-1))] },
+    { order:9,  startLat:1.3521,     startLng:103.8198,   endLat:-34.6037,    endLng:-58.3816,    arcAlt:0.5, color:colors[Math.floor(Math.random()*(colors.length-1))] },
+    { order:10, startLat:-22.9068,   startLng:-43.1729,   endLat:28.6139,     endLng:77.209,      arcAlt:0.7, color:colors[Math.floor(Math.random()*(colors.length-1))] },
+    { order:10, startLat:34.0522,    startLng:-118.2437,  endLat:31.2304,     endLng:121.4737,    arcAlt:0.3, color:colors[Math.floor(Math.random()*(colors.length-1))] },
+    { order:10, startLat:-6.2088,    startLng:106.8456,   endLat:52.3676,     endLng:4.9041,      arcAlt:0.3, color:colors[Math.floor(Math.random()*(colors.length-1))] },
+    { order:11, startLat:41.9028,    startLng:12.4964,    endLat:34.0522,     endLng:-118.2437,   arcAlt:0.2, color:colors[Math.floor(Math.random()*(colors.length-1))] },
+    { order:11, startLat:-6.2088,    startLng:106.8456,   endLat:31.2304,     endLng:121.4737,    arcAlt:0.2, color:colors[Math.floor(Math.random()*(colors.length-1))] },
+    { order:11, startLat:22.3193,    startLng:114.1694,   endLat:1.3521,      endLng:103.8198,    arcAlt:0.2, color:colors[Math.floor(Math.random()*(colors.length-1))] },
+    { order:12, startLat:34.0522,    startLng:-118.2437,  endLat:37.7749,     endLng:-122.4194,   arcAlt:0.1, color:colors[Math.floor(Math.random()*(colors.length-1))] },
+    { order:12, startLat:35.6762,    startLng:139.6503,   endLat:22.3193,     endLng:114.1694,    arcAlt:0.2, color:colors[Math.floor(Math.random()*(colors.length-1))] },
+    { order:12, startLat:22.3193,    startLng:114.1694,   endLat:34.0522,     endLng:-118.2437,   arcAlt:0.3, color:colors[Math.floor(Math.random()*(colors.length-1))] },
+    { order:13, startLat:52.52,      startLng:13.405,     endLat:22.3193,     endLng:114.1694,    arcAlt:0.3, color:colors[Math.floor(Math.random()*(colors.length-1))] },
+    { order:13, startLat:11.986597,  startLng:8.571831,   endLat:35.6762,     endLng:139.6503,    arcAlt:0.3, color:colors[Math.floor(Math.random()*(colors.length-1))] },
+    { order:13, startLat:-22.9068,   startLng:-43.1729,   endLat:-34.6037,    endLng:-58.3816,    arcAlt:0.1, color:colors[Math.floor(Math.random()*(colors.length-1))] },
+    { order:14, startLat:-33.936138, startLng:18.436529,  endLat:21.395643,   endLng:39.883798,   arcAlt:0.3, color:colors[Math.floor(Math.random()*(colors.length-1))] },
   ];
 
-  var globe = createGlobe(canvas, {
-    devicePixelRatio: devicePixelRatio,
-    width:  size * devicePixelRatio,
-    height: size * devicePixelRatio,
-    phi: phi,
-    theta: 0.25,
-    dark: 1,
-    diffuse: 1.4,
-    mapSamples: 20000,
-    mapBrightness: 7,
-    baseColor:   [0.05, 0.15, 0.42],
-    markerColor: [0.35, 0.7,  1.0 ],
-    glowColor:   [0.25, 0.45, 1.0 ],
-    markers: markers,
-    onRender: function(state){
-      state.phi = phi;
-      phi += 0.003;
-    }
-  });
+  // Load country polygons from globe.json
+  const countries = await fetch('/globe.json').then(r => r.json());
 
-  // cleanup on page hide
-  document.addEventListener('visibilitychange', function(){
-    if (document.hidden && globe) globe.destroy();
+  // ── Build ThreeGlobe ──
+  const Globe = new ThreeGlobe({ waitForGlobeReady: true, animateIn: true })
+    .hexPolygonsData(countries.features)
+    .hexPolygonResolution(3)
+    .hexPolygonMargin(0.7)
+    .showAtmosphere(globeConfig.showAtmosphere)
+    .atmosphereColor(globeConfig.atmosphereColor)
+    .atmosphereAltitude(globeConfig.atmosphereAltitude)
+    .hexPolygonColor(() => globeConfig.polygonColor);
+
+  // Globe material
+  setTimeout(() => {
+    const mat = Globe.globeMaterial();
+    mat.color      = new THREE.Color(globeConfig.globeColor);
+    mat.emissive   = new THREE.Color(globeConfig.emissive);
+    mat.emissiveIntensity = globeConfig.emissiveIntensity;
+    mat.shininess  = globeConfig.shininess;
+  }, 0);
+
+  // Arcs
+  Globe
+    .arcsData(sampleArcs)
+    .arcStartLat(d => d.startLat)
+    .arcStartLng(d => d.startLng)
+    .arcEndLat(d => d.endLat)
+    .arcEndLng(d => d.endLng)
+    .arcColor(d => d.color)
+    .arcAltitude(d => d.arcAlt)
+    .arcStroke(() => [0.32, 0.28, 0.3][Math.round(Math.random() * 2)])
+    .arcDashLength(globeConfig.arcLength)
+    .arcDashGap(2)
+    .arcDashInitialGap(1)
+    .arcDashAnimateTime(globeConfig.arcTime);
+
+  // Rings
+  Globe
+    .ringsData([])
+    .ringColor(e => t => `rgba(${hexToRgb(e.color)},${1 - t})`)
+    .ringMaxRadius(globeConfig.maxRings)
+    .ringPropagationSpeed(globeConfig.rings)
+    .ringRepeatPeriod((globeConfig.arcTime * globeConfig.arcLength) / globeConfig.rings);
+
+  // ── Renderer ──
+  const canvas = document.getElementById('globe-canvas');
+  const wrap   = document.getElementById('globe-wrap');
+
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+  renderer.setClearColor(0x000000, 0);
+
+  // ── Scene + Camera ──
+  const scene  = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(50, wrap.clientWidth / wrap.clientHeight, 180, 2000);
+
+  // Set initial camera from lat/lng
+  const { lat, lng } = globeConfig.initialPosition;
+  const phi   = (90 - lat) * (Math.PI / 180);
+  const theta = (lng + 180) * (Math.PI / 180);
+  const dist  = 500;
+  camera.position.set(
+    dist * Math.sin(phi) * Math.cos(theta),
+    dist * Math.cos(phi),
+    dist * Math.sin(phi) * Math.sin(theta)
+  );
+  camera.lookAt(0, 0, 0);
+
+  // ── Lights ──
+  const ambLight = new THREE.AmbientLight(globeConfig.ambientLight, 0.6);
+  scene.add(ambLight);
+
+  const dirLeft = new THREE.DirectionalLight(globeConfig.directionalLeftLight, 4);
+  dirLeft.position.set(-400, 100, 400);
+  scene.add(dirLeft);
+
+  const dirTop = new THREE.DirectionalLight(globeConfig.directionalTopLight, 1);
+  dirTop.position.set(-200, 500, 200);
+  scene.add(dirTop);
+
+  const ptLight = new THREE.PointLight(globeConfig.pointLight, 0.8);
+  ptLight.position.set(-200, 500, 200);
+  scene.add(ptLight);
+
+  scene.add(Globe);
+
+  // ── OrbitControls ──
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping  = true;
+  controls.dampingFactor  = 0.05;
+  controls.enablePan      = false;
+  controls.enableZoom     = false;
+  controls.minPolarAngle  = Math.PI / 3.5;
+  controls.maxPolarAngle  = Math.PI - Math.PI / 3;
+  controls.autoRotate     = globeConfig.autoRotate;
+  controls.autoRotateSpeed = globeConfig.autoRotateSpeed;
+
+  // ── Rings animation (periodic) ──
+  let ringsInterval = setInterval(() => {
+    const idx = Math.floor(Math.random() * sampleArcs.length);
+    const arc = sampleArcs[idx];
+    Globe.ringsData([
+      { lat: arc.startLat, lng: arc.startLng, color: arc.color },
+      { lat: arc.endLat,   lng: arc.endLng,   color: arc.color },
+    ]);
+  }, 2000);
+
+  // ── Render loop ──
+  function animate() {
+    requestAnimationFrame(animate);
+    if (Globe.tick) Globe.tick();
+    controls.update();
+    renderer.render(scene, camera);
+  }
+  animate();
+
+  // ── Resize ──
+  window.addEventListener('resize', () => {
+    const w = wrap.clientWidth, h = wrap.clientHeight;
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
   });
+}
+
+// ── helpers ──
+function hexToRgb(hex) {
+  const r = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+  return r ? `${parseInt(r[1],16)},${parseInt(r[2],16)},${parseInt(r[3],16)}` : '0,0,0';
 }
 </script>
 </body>

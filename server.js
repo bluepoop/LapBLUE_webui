@@ -108,6 +108,9 @@ app.get('/chat', (req, res) => {
 app.get('/vps', (req, res) => {
   res.sendFile(path.join(__dirname, 'public', 'vps.html'));
 });
+app.get('/globe.json', (req, res) => {
+  res.sendFile(path.join(__dirname, 'globe.json'));
+});
 
 app.use(express.static(path.join(__dirname, 'public'), { index: false }));
 
