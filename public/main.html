@@ -803,6 +803,7 @@ function switchTab(tab) {
   if (panel) panel.classList.add('active');
   if (tab === 'settings') { runEncryptedText(); if (userLevel >= 2) umLoadUsers(); }
   if (tab === 'terminal') loadWsList();
+  if (tab === 'more' && window._reinitMarquee) window._reinitMarquee();
 }
 
 // 全局拦截 401，token 失效时自动退出到登录页
@@ -1537,7 +1538,7 @@ document.getElementById('um-overlay').addEventListener('keydown', function(e) {
     "https://assets.aceternity.com/cloudinary_bkp/Moving_Border_yn78lv.png",
     "https://assets.aceternity.com/multi-step-loader.png",
     "https://assets.aceternity.com/vortex.png",
-    { type:'link-img', src:'/vps-preview.png', href:'/vps', minLevel:4 },
+    { type:'link-img', src:'/vps-preview.png', href:'/vps' },
   ];
 
   // 原版分列：Math.ceil(n/4)，每列连续切片
